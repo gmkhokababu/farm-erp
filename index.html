@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poultry Farm Manager — খামার হিসাব ও ড্যাশবোর্ড</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #263044;
+      --text: #e6edf7;
+      --muted: #8b9bb4;
+      --accent: #9333ea;
+      --accent-hover: #7e22ce;
+      --cyan: #06b6d4;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .brand span { color: var(--cyan); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    button.secondary:hover { border-color: var(--cyan); }
+    button.sm { padding: 5px 10px; font-size: 0.8rem; }
+    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 8px 14px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--cyan);
+      border-color: var(--border);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
+    .text-cyan { color: var(--cyan); }
+    .text-amber { color: var(--amber); }
+    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(16,185,129,0.15); color: var(--green); }
+    .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+    .badge-amber { background: rgba(245,158,11,0.15); color: var(--amber); }
+    .badge-cyan { background: rgba(6,182,212,0.15); color: var(--cyan); }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.82rem; color: var(--muted); }
+    input, select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--cyan); }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; max-width: 460px; width: 100%; padding: 20px; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
+      border: 1px solid var(--cyan); color: var(--text); padding: 12px 16px;
+      border-radius: 10px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .loader { color: var(--cyan); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">🐔 পোল্ট্রি খামার <span>হিসাবরক্ষণ</span></div>
+  <div class="header-actions">
+    <span id="syncStatus" class="loader"></span>
+    <button class="secondary sm" onclick="loadAllData()">🔄 রিফ্রেশ</button>
+    <button class="secondary sm" onclick="openSettings()">⚙️ API সেটিংস</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 ড্যাশবোর্ড</button>
+    <button class="tab-btn" onclick="switchTab('transactions', this)">💸 আয়-ব্যয় এন্ট্রি</button>
+    <button class="tab-btn" onclick="switchTab('batches', this)">🐣 ব্যাচ / চালান</button>
+    <button class="tab-btn" onclick="switchTab('liabilities', this)">🧾 ডিলার বাকি</button>
+    <button class="tab-btn" onclick="switchTab('owners', this)">🤝 আমি ও বাবা হিসাব</button>
+    <button class="tab-btn" onclick="switchTab('categories', this)">🏷️ ক্যাটাগরি</button>
+  </div>
+
+  <!-- 1. DASHBOARD TAB -->
+  <section id="tab-dashboard">
+    <div class="kpi-grid">
+      <div class="card">
+        <div class="kpi-title">চলমান ব্যাচ</div>
+        <div class="kpi-val text-cyan" id="kpi-batches">0</div>
+        <div class="kpi-sub">Active flocks</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">মোট আয়</div>
+        <div class="kpi-val text-green" id="kpi-income">৳ 0</div>
+        <div class="kpi-sub">Total Revenue</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">মোট ব্যয়</div>
+        <div class="kpi-val text-red" id="kpi-expense">৳ 0</div>
+        <div class="kpi-sub">Total Expense</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">নিট লাভ / লোকসান</div>
+        <div class="kpi-val" id="kpi-net">৳ 0</div>
+        <div class="kpi-sub">Income - Expense</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">ডিলার বকেয়া</div>
+        <div class="kpi-val text-amber" id="kpi-dealer">৳ 0</div>
+        <div class="kpi-sub">Pending Dealer Due</div>
+      </div>
+      <div class="card">
+        <div class="kpi-title">মালিকদের পাওনা</div>
+        <div class="kpi-val text-cyan" id="kpi-owner">৳ 0</div>
+        <div class="kpi-sub">Self + Father Net</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="section-title">🐣 ব্যাচভিত্তিক লাভ-ক্ষতি (Batch P&L)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ব্যাচ</th>
+                <th>আয়</th>
+                <th>ব্যয়</th>
+                <th>লাভ/ক্ষতি</th>
+              </tr>
+            </thead>
+            <tbody id="dash-batch-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🤝 ব্যক্তিগত বিনিয়োগ ও পাওনা (Self vs Father)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>মালিক</th>
+                <th>খরচ দিয়েছেন</th>
+                <th>ফেরত নিয়েছেন</th>
+                <th>নিট পাওনা</th>
+              </tr>
+            </thead>
+            <tbody id="dash-owner-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. TRANSACTIONS TAB -->
+  <section id="tab-transactions" class="hidden">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="section-title">➕ নতুন আয় বা ব্যয় যুক্ত করুন</div>
+      <form id="txnForm" onsubmit="submitTransaction(event)">
+        <div class="form-group">
+          <label>তারিখ</label>
+          <input type="date" id="txn-date" required />
+        </div>
+        <div class="form-group">
+          <label>ব্যাচ সিলেক্ট করুন</label>
+          <select id="txn-batch" required></select>
+        </div>
+        <div class="form-group">
+          <label>ধরন (Type)</label>
+          <select id="txn-type" onchange="updateCategoryDropdown()" required>
+            <option value="Expense">ব্যয় (Expense)</option>
+            <option value="Income">আয় (Income)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ক্যাটাগরি</label>
+          <select id="txn-category" required></select>
+        </div>
+        <div class="form-group">
+          <label>টাকার পরিমাণ (৳)</label>
+          <input type="number" id="txn-amount" min="1" step="any" placeholder="যেমন: 5000" required />
+        </div>
+        <div class="form-group">
+          <label>কে টাকা দিল / পেল?</label>
+          <select id="txn-paidby" onchange="toggleDueFields()" required>
+            <option value="Self">আমি দিয়েছি (Self)</option>
+            <option value="Father">বাবা দিয়েছেন (Father)</option>
+            <option value="Farm_Cash">খামারের ক্যাশ (Farm_Cash)</option>
+            <option value="Due">বাকিতে ক্রয় (Due)</option>
+          </select>
+        </div>
+        <div class="form-group hidden" id="due-party-group">
+          <label>ডিলার / দোকানের নাম</label>
+          <input type="text" id="txn-party" placeholder="যেমন: ভাই ভাই ফিড" />
+        </div>
+        <div class="form-group">
+          <label>নোট / বিবরণ</label>
+          <input type="text" id="txn-note" placeholder="বিস্তারিত লিখুন..." />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit">সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>📜 লেনদেনের তালিকা</span>
+        <select id="filter-batch" onchange="renderTransactions()" style="max-width: 180px;">
+          <option value="">সব ব্যাচ</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>তারিখ</th>
+              <th>ব্যাচ</th>
+              <th>ধরন</th>
+              <th>ক্যাটাগরি</th>
+              <th>টাকা</th>
+              <th>মাধ্যম</th>
+              <th>নোট</th>
+            </tr>
+          </thead>
+          <tbody id="txn-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. BATCHES TAB -->
+  <section id="tab-batches" class="hidden">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="section-title">🐣 নতুন ব্যাচ / চালান খুলুন</div>
+      <form onsubmit="submitBatch(event)">
+        <div class="form-group">
+          <label>Batch ID (ইউনিক)</label>
+          <input type="text" id="batch-id" placeholder="যেমন: B-03" required />
+        </div>
+        <div class="form-group">
+          <label>ব্যাচের নাম</label>
+          <input type="text" id="batch-name" placeholder="যেমন: Batch 03 - Broiler 1500" required />
+        </div>
+        <div class="form-group">
+          <label>শুরুর তারিখ</label>
+          <input type="date" id="batch-date" required />
+        </div>
+        <div class="form-group">
+          <label>বাচ্চার সংখ্যা</label>
+          <input type="number" id="batch-chicks" min="1" placeholder="1500" required />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit">ব্যাচ তৈরি করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📋 সব ব্যাচের হিসাব</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>নাম</th>
+              <th>তারিখ</th>
+              <th>বাচ্চা</th>
+              <th>স্ট্যাটাস</th>
+              <th>মোট আয়</th>
+              <th>মোট ব্যয়</th>
+              <th>লাভ/ক্ষতি</th>
+              <th>ডিলার বাকি</th>
+            </tr>
+          </thead>
+          <tbody id="batches-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LIABILITIES TAB -->
+  <section id="tab-liabilities" class="hidden">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="section-title">💳 ডিলার বাকি পরিশোধ করুন</div>
+      <form onsubmit="submitPayLiability(event)">
+        <div class="form-group">
+          <label>বাকি আইডি সিলেক্ট করুন</label>
+          <select id="pay-due-id" required></select>
+        </div>
+        <div class="form-group">
+          <label>পরিশোধের পরিমাণ (৳)</label>
+          <input type="number" id="pay-due-amount" min="1" step="any" placeholder="যেমন: 5000" required />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit">পরিশোধ আপডেট করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">🧾 ডিলার ও দোকানের বকেয়া তালিকা</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Due ID</th>
+              <th>তারিখ</th>
+              <th>ব্যাচ</th>
+              <th>ডিলার / দোকান</th>
+              <th>বিবরণ</th>
+              <th>মোট বাকি</th>
+              <th>পরিশোধিত</th>
+              <th>অবশিষ্ট</th>
+              <th>স্ট্যাটাস</th>
+            </tr>
+          </thead>
+          <tbody id="liabilities-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. OWNERS TAB -->
+  <section id="tab-owners" class="hidden">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="section-title">💸 মালিককে টাকা ফেরত / পরিশোধ এন্ট্রি</div>
+      <form onsubmit="submitRepayment(event)">
+        <div class="form-group">
+          <label>তারিখ</label>
+          <input type="date" id="rep-date" required />
+        </div>
+        <div class="form-group">
+          <label>কাকে ফেরত দেওয়া হচ্ছে?</label>
+          <select id="rep-owner" required>
+            <option value="Self">আমি (Self)</option>
+            <option value="Father">বাবা (Father)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>টাকার পরিমাণ (৳)</label>
+          <input type="number" id="rep-amount" min="1" step="any" required />
+        </div>
+        <div class="form-group">
+          <label>নোট</label>
+          <input type="text" id="rep-note" placeholder="যেমন: ব্যাচ-১ বিক্রির টাকা থেকে ফেরত" />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit">ফেরত এন্ট্রি দিন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📜 মালিকদের টাকা ফেরতের ইতিহাস</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>তারিখ</th>
+              <th>মালিক</th>
+              <th>পরিমাণ</th>
+              <th>মাধ্যম</th>
+              <th>নোট</th>
+            </tr>
+          </thead>
+          <tbody id="repayments-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CATEGORIES TAB -->
+  <section id="tab-categories" class="hidden">
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="section-title">🏷️ নতুন ক্যাটাগরি যোগ করুন</div>
+      <form onsubmit="submitCategory(event)">
+        <div class="form-group">
+          <label>ধরন</label>
+          <select id="cat-type" required>
+            <option value="Expense">Expense (ব্যয়)</option>
+            <option value="Income">Income (আয়)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ক্যাটাগরির নাম</label>
+          <input type="text" id="cat-name" placeholder="যেমন: ভ্যাকসিন / Vaccine" required />
+        </div>
+        <div class="form-group">
+          <label>বিবরণ</label>
+          <input type="text" id="cat-desc" placeholder="সংক্ষিপ্ত বিবরণ" />
+        </div>
+        <div class="form-group" style="justify-content: flex-end;">
+          <button type="submit">যোগ করুন</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="section-title">📂 নির্ধারিত ক্যাটাগরি সমূহ</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ধরন</th>
+              <th>ক্যাটাগরির নাম</th>
+              <th>বিবরণ</th>
+            </tr>
+          </thead>
+          <tbody id="categories-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- API SETTINGS MODAL -->
+<div id="settingsModal" class="modal-backdrop hidden">
+  <div class="modal">
+    <div class="section-title">⚙️ Apps Script API কানেকশন</div>
+    <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+      আপনার Google Apps Script Web App URL এবং Secret Token নিচে দিন। এটি আপনার ব্রাউজারে সেভ থাকবে।
+    </p>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Web App URL</label>
+      <input type="url" id="cfg-url" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+    <div class="form-group" style="margin-bottom:16px;">
+      <label>Secret Token</label>
+      <input type="password" id="cfg-token" placeholder="Code.gs এর SECRET_TOKEN দিন" />
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="secondary" onclick="closeSettings()">বন্ধ করুন</button>
+      <button onclick="saveSettings()">সেভ ও কানেক্ট</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const STATE = {
+    url: localStorage.getItem('pf_api_url') || '',
+    token: localStorage.getItem('pf_api_token') || '',
+    categories: { income: [], expense: [], all: [] },
+    batches: [],
+    transactions: [],
+    liabilities: [],
+    owners: [],
+    repayments: []
+  };
+
+  function fmt(num) {
+    return '৳ ' + Number(num || 0).toLocaleString('en-IN');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 3200);
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function openSettings() {
+    document.getElementById('cfg-url').value = STATE.url;
+    document.getElementById('cfg-token').value = STATE.token;
+    document.getElementById('settingsModal').classList.remove('hidden');
+  }
+
+  function closeSettings() {
+    document.getElementById('settingsModal').classList.add('hidden');
+  }
+
+  function saveSettings() {
+    STATE.url = document.getElementById('cfg-url').value.trim();
+    STATE.token = document.getElementById('cfg-token').value.trim();
+    localStorage.setItem('pf_api_url', STATE.url);
+    localStorage.setItem('pf_api_token', STATE.token);
+    closeSettings();
+    loadAllData();
+  }
+
+  async function apiGet(action) {
+    if (!STATE.url || !STATE.token) throw new Error('API URL ও Token সেট করুন');
+    const u = new URL(STATE.url);
+    u.searchParams.set('action', action);
+    u.searchParams.set('token', STATE.token);
+    const res = await fetch(u.toString());
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'API Error');
+    return json.data;
+  }
+
+  async function apiPost(action, data) {
+    if (!STATE.url || !STATE.token) throw new Error('API URL ও Token সেট করুন');
+    const res = await fetch(STATE.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ token: STATE.token, action: action, data: data })
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'POST Error');
+    return json.data;
+  }
+
+  async function loadAllData() {
+    if (!STATE.url || !STATE.token) {
+      openSettings();
+      return;
+    }
+    const statusEl = document.getElementById('syncStatus');
+    statusEl.textContent = 'লোড হচ্ছে...';
+    try {
+      const [dash, cats, txns, liabs, ownerData] = await Promise.all([
+        apiGet('dashboard'),
+        apiGet('categories'),
+        apiGet('transactions'),
+        apiGet('liabilities'),
+        apiGet('owner_accounts')
+      ]);
+
+      STATE.batches = dash.batches || [];
+      STATE.categories = cats || { income: [], expense: [], all: [] };
+      STATE.transactions = txns || [];
+      STATE.liabilities = liabs || [];
+      STATE.owners = ownerData.owners || [];
+      STATE.repayments = ownerData.repayments || [];
+
+      renderDashboard(dash);
+      populateDropdowns();
+      renderTransactions();
+      renderBatches();
+      renderLiabilities();
+      renderOwners();
+      renderCategories();
+
+      statusEl.textContent = 'কানেক্টেড ✓';
+    } catch (err) {
+      statusEl.textContent = 'ত্রুটি!';
+      showToast('সমস্যা: ' + err.message);
+    }
+  }
+
+  function renderDashboard(dash) {
+    document.getElementById('kpi-batches').textContent = dash.activeBatchesCount || 0;
+    document.getElementById('kpi-income').textContent = fmt(dash.totalIncome);
+    document.getElementById('kpi-expense').textContent = fmt(dash.totalExpense);
+
+    const netEl = document.getElementById('kpi-net');
+    const net = Number(dash.netProfitLoss || 0);
+    netEl.textContent = fmt(net);
+    netEl.className = 'kpi-val ' + (net >= 0 ? 'text-green' : 'text-red');
+
+    document.getElementById('kpi-dealer').textContent = fmt(dash.totalDealerDue);
+    document.getElementById('kpi-owner').textContent = fmt(dash.totalOwnerLiability);
+
+    const dashBatchBody = document.getElementById('dash-batch-body');
+    dashBatchBody.innerHTML = STATE.batches.map(b => {
+      const pl = Number(b['Net Profit / Loss'] || 0);
+      return `<tr>
+        <td><strong>${b['Batch ID']}</strong><br><small style="color:var(--muted)">${b['Batch Name']}</small></td>
+        <td class="text-green">${fmt(b['Total Income'])}</td>
+        <td class="text-red">${fmt(b['Total Expense'])}</td>
+        <td class="${pl >= 0 ? 'text-green' : 'text-red'}"><strong>${fmt(pl)}</strong></td>
+      </tr>`;
+    }).join('');
+
+    const dashOwnerBody = document.getElementById('dash-owner-body');
+    dashOwnerBody.innerHTML = STATE.owners.map(o => `<tr>
+      <td><strong>${o['Owner']}</strong></td>
+      <td>${fmt(o['Total Unsettled Investment'])}</td>
+      <td>${fmt(o['Total Reimbursed / Withdrawn'])}</td>
+      <td class="text-cyan"><strong>${fmt(o['Net Farm Liability To Owner'])}</strong></td>
+    </tr>`).join('');
+  }
+
+  function populateDropdowns() {
+    const batchOpts = STATE.batches.map(b => `<option value="${b['Batch ID']}">${b['Batch ID']} - ${b['Batch Name']}</option>`).join('');
+    document.getElementById('txn-batch').innerHTML = batchOpts;
+    document.getElementById('filter-batch').innerHTML = '<option value="">সব ব্যাচ</option>' + batchOpts;
+
+    updateCategoryDropdown();
+
+    const unpaidLiabs = STATE.liabilities.filter(l => Number(l['Remaining Due'] || 0) > 0);
+    document.getElementById('pay-due-id').innerHTML = unpaidLiabs.length
+      ? unpaidLiabs.map(l => `<option value="${l['Due ID']}">${l['Due ID']} - ${l['Party / Supplier Name']} (বাকি: ${fmt(l['Remaining Due'])})</option>`).join('')
+      : '<option value="">কোনো বকেয়া নেই</option>';
+  }
+
+  function updateCategoryDropdown() {
+    const type = document.getElementById('txn-type').value;
+    const list = type === 'Income' ? STATE.categories.income : STATE.categories.expense;
+    document.getElementById('txn-category').innerHTML = list.map(c => {
+      const name = c['Category Name (বাংলা / English)'] || c['Category Name'] || '';
+      return `<option value="${name}">${name}</option>`;
+    }).join('');
+  }
+
+  function toggleDueFields() {
+    const val = document.getElementById('txn-paidby').value;
+    document.getElementById('due-party-group').classList.toggle('hidden', val !== 'Due');
+  }
+
+  function renderTransactions() {
+    const filterBatch = document.getElementById('filter-batch').value;
+    const list = filterBatch
+      ? STATE.transactions.filter(t => String(t['Batch ID']) === filterBatch)
+      : STATE.transactions;
+
+    document.getElementById('txn-table-body').innerHTML = [...list].reverse().map(t => {
+      const isInc = t['Type'] === 'Income';
+      const dateStr = String(t['Date'] || '').slice(0, 10);
+      return `<tr>
+        <td>${dateStr}</td>
+        <td><span class="badge badge-cyan">${t['Batch ID']}</span></td>
+        <td><span class="badge ${isInc ? 'badge-green' : 'badge-red'}">${t['Type']}</span></td>
+        <td>${t['Category']}</td>
+        <td class="${isInc ? 'text-green' : 'text-red'}"><strong>${fmt(t['Amount'])}</strong></td>
+        <td>${t['Paid / Received By']}</td>
+        <td>${t['Note'] || ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderBatches() {
+    document.getElementById('batches-table-body').innerHTML = STATE.batches.map(b => {
+      const pl = Number(b['Net Profit / Loss'] || 0);
+      return `<tr>
+        <td><strong>${b['Batch ID']}</strong></td>
+        <td>${b['Batch Name']}</td>
+        <td>${String(b['Start Date'] || '').slice(0, 10)}</td>
+        <td>${b['Chick Count']}</td>
+        <td><span class="badge badge-cyan">${b['Status']}</span></td>
+        <td class="text-green">${fmt(b['Total Income'])}</td>
+        <td class="text-red">${fmt(b['Total Expense'])}</td>
+        <td class="${pl >= 0 ? 'text-green' : 'text-red'}"><strong>${fmt(pl)}</strong></td>
+        <td class="text-amber">${fmt(b['Pending Dealer Due'])}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderLiabilities() {
+    document.getElementById('liabilities-table-body').innerHTML = STATE.liabilities.map(l => `<tr>
+      <td><strong>${l['Due ID']}</strong></td>
+      <td>${String(l['Date'] || '').slice(0, 10)}</td>
+      <td>${l['Batch ID']}</td>
+      <td>${l['Party / Supplier Name']}</td>
+      <td>${l['Description']}</td>
+      <td>${fmt(l['Total Due'])}</td>
+      <td class="text-green">${fmt(l['Paid Amount'])}</td>
+      <td class="text-amber"><strong>${fmt(l['Remaining Due'])}</strong></td>
+      <td><span class="badge ${l['Status'] === 'Paid' ? 'badge-green' : 'badge-amber'}">${l['Status']}</span></td>
+    </tr>`).join('');
+  }
+
+  function renderOwners() {
+    document.getElementById('repayments-table-body').innerHTML = STATE.repayments.map(r => `<tr>
+      <td>${r['Repayment ID']}</td>
+      <td>${String(r['Date'] || '').slice(0, 10)}</td>
+      <td><strong>${r['Owner']}</strong></td>
+      <td class="text-green">${fmt(r['Amount Repaid'])}</td>
+      <td>${r['Source / Payment Mode']}</td>
+      <td>${r['Reference Batch / Settlement Note'] || ''}</td>
+    </tr>`).join('');
+  }
+
+  function renderCategories() {
+    document.getElementById('categories-table-body').innerHTML = STATE.categories.all.map(c => `<tr>
+      <td>${c['Category ID']}</td>
+      <td><span class="badge ${c['Type'] === 'Income' ? 'badge-green' : 'badge-red'}">${c['Type']}</span></td>
+      <td><strong>${c['Category Name (বাংলা / English)']}</strong></td>
+      <td>${c['Description']}</td>
+    </tr>`).join('');
+  }
+
+  async function submitTransaction(e) {
+    e.preventDefault();
+    try {
+      showToast('সেভ হচ্ছে...');
+      await apiPost('add_transaction', {
+        date: document.getElementById('txn-date').value,
+        batchId: document.getElementById('txn-batch').value,
+        type: document.getElementById('txn-type').value,
+        category: document.getElementById('txn-category').value,
+        amount: Number(document.getElementById('txn-amount').value),
+        paidBy: document.getElementById('txn-paidby').value,
+        partyName: document.getElementById('txn-party').value,
+        note: document.getElementById('txn-note').value
+      });
+      document.getElementById('txn-amount').value = '';
+      document.getElementById('txn-note').value = '';
+      showToast('লেনদেন যুক্ত হয়েছে!');
+      await loadAllData();
+    } catch (err) {
+      showToast('ত্রুটি: ' + err.message);
+    }
+  }
+
+  async function submitBatch(e) {
+    e.preventDefault();
+    try {
+      showToast('নতুন ব্যাচ তৈরি হচ্ছে...');
+      await apiPost('add_batch', {
+        batchId: document.getElementById('batch-id').value.trim(),
+        batchName: document.getElementById('batch-name').value.trim(),
+        startDate: document.getElementById('batch-date').value,
+        chickCount: Number(document.getElementById('batch-chicks').value)
+      });
+      e.target.reset();
+      showToast('নতুন ব্যাচ যুক্ত হয়েছে!');
+      await loadAllData();
+    } catch (err) {
+      showToast('ত্রুটি: ' + err.message);
+    }
+  }
+
+  async function submitPayLiability(e) {
+    e.preventDefault();
+    try {
+      const dueId = document.getElementById('pay-due-id').value;
+      if (!dueId) return;
+      showToast('আপডেট হচ্ছে...');
+      await apiPost('pay_liability', {
+        dueId: dueId,
+        addPayment: Number(document.getElementById('pay-due-amount').value)
+      });
+      document.getElementById('pay-due-amount').value = '';
+      showToast('বাকি পরিশোধ আপডেট হয়েছে!');
+      await loadAllData();
+    } catch (err) {
+      showToast('ত্রুটি: ' + err.message);
+    }
+  }
+
+  async function submitRepayment(e) {
+    e.preventDefault();
+    try {
+      showToast('এন্ট্রি সেভ হচ্ছে...');
+      await apiPost('add_repayment', {
+        date: document.getElementById('rep-date').value,
+        owner: document.getElementById('rep-owner').value,
+        amountRepaid: Number(document.getElementById('rep-amount').value),
+        note: document.getElementById('rep-note').value
+      });
+      document.getElementById('rep-amount').value = '';
+      document.getElementById('rep-note').value = '';
+      showToast('ফেরত হিসাব যুক্ত হয়েছে!');
+      await loadAllData();
+    } catch (err) {
+      showToast('ত্রুটি: ' + err.message);
+    }
+  }
+
+  async function submitCategory(e) {
+    e.preventDefault();
+    try {
+      showToast('ক্যাটাগরি যোগ হচ্ছে...');
+      await apiPost('add_category', {
+        type: document.getElementById('cat-type').value,
+        categoryName: document.getElementById('cat-name').value.trim(),
+        description: document.getElementById('cat-desc').value.trim()
+      });
+      e.target.reset();
+      showToast('ক্যাটাগরি যুক্ত হয়েছে!');
+      await loadAllData();
+    } catch (err) {
+      showToast('ত্রুটি: ' + err.message);
+    }
+  }
+
+  // Set default today's date on date inputs
+  const today = new Date().toISOString().slice(0, 10);
+  ['txn-date', 'batch-date', 'rep-date'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = today;
+  });
+
+  loadAllData();
+</script>
+</body>
+</html>
