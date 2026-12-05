@@ -2,8 +2,8 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Poultry Farm Manager — খামার হিসাব ও ড্যাশবোর্ড</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>খামার ও কৃষি হিসাবরক্ষণ — Agro & Farm Manager</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -20,41 +20,44 @@
       --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 76px; -webkit-tap-highlight-color: transparent; }
+
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 14px 20px;
+      padding: 12px 16px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.1rem; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1rem; }
     .brand span { color: var(--cyan); }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+
     button {
       background: var(--accent);
       color: #fff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
+      min-height: 42px;
       transition: 0.15s ease;
     }
     button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
     button.secondary:hover { border-color: var(--cyan); }
     button.danger { background: rgba(239,68,68,0.16); border: 1px solid rgba(239,68,68,0.45); color: #fca5a5; }
-    button.danger:hover { background: rgba(239,68,68,0.28); }
-    button.sm { padding: 5px 10px; font-size: 0.8rem; }
-    .container { max-width: 1150px; margin: 20px auto; padding: 0 16px; }
+    button.sm { padding: 6px 10px; font-size: 0.8rem; min-height: 34px; border-radius: 8px; }
+
+    .container { max-width: 1150px; margin: 16px auto; padding: 0 14px; }
 
     /* LOGIN SCREEN */
     .login-wrapper {
@@ -62,233 +65,271 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 18px;
     }
     .login-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       width: 100%;
-      max-width: 420px;
-      padding: 28px 24px;
-      box-shadow: 0 18px 48px rgba(0,0,0,0.45);
+      max-width: 400px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
     }
     .login-header { text-align: center; margin-bottom: 22px; }
-    .login-header h1 { font-size: 1.35rem; margin-bottom: 6px; }
+    .login-header h1 { font-size: 1.4rem; margin-bottom: 6px; }
     .login-header h1 span { color: var(--cyan); }
-    .login-header p { font-size: 0.85rem; color: var(--muted); }
+    .login-header p { font-size: 0.86rem; color: var(--muted); }
     .login-form { display: flex; flex-direction: column; gap: 14px; }
     .login-error {
       background: rgba(239,68,68,0.14);
       border: 1px solid rgba(239,68,68,0.4);
       color: #fca5a5;
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.83rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
     }
 
+    /* TOP DESKTOP TABS & MOBILE SCROLL NAV */
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
     }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: transparent;
       color: var(--muted);
       border: 1px solid transparent;
-      padding: 8px 14px;
-      border-radius: 8px;
+      padding: 8px 12px;
+      border-radius: 9px;
       white-space: nowrap;
+      font-size: 0.86rem;
+      min-height: 38px;
     }
     .tab-btn.active {
       background: var(--surface-2);
       color: var(--cyan);
       border-color: var(--border);
     }
+
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-      gap: 14px;
-      margin-bottom: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 20px;
     }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 14px;
     }
-    .kpi-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
-    .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .kpi-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-val { font-size: 1.3rem; font-weight: 700; margin-top: 4px; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 3px; }
     .text-green { color: var(--green); }
     .text-red { color: var(--red); }
     .text-cyan { color: var(--cyan); }
     .text-amber { color: var(--amber); }
-    .section-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; background: var(--surface-2); }
+
+    .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 20px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+
     .badge {
       display: inline-block;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 600;
+      white-space: nowrap;
     }
     .badge-green { background: rgba(16,185,129,0.15); color: var(--green); }
     .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
     .badge-amber { background: rgba(245,158,11,0.15); color: var(--amber); }
     .badge-cyan { background: rgba(6,182,212,0.15); color: var(--cyan); }
-    form.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+
+    form.grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
     .form-group { display: flex; flex-direction: column; gap: 5px; }
     label { font-size: 0.82rem; color: var(--muted); }
     input, select {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 11px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 16px; /* Prevents iOS/Android auto-zoom on focus */
+      min-height: 44px;
+      width: 100%;
     }
+    input[type="checkbox"] { width: 18px; height: 18px; min-height: auto; }
     input:focus, select:focus { outline: none; border-color: var(--cyan); }
+
     .hidden { display: none !important; }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
-      border: 1px solid var(--cyan); color: var(--text); padding: 12px 16px;
-      border-radius: 10px; z-index: 60; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      background: var(--surface-2); border: 1px solid var(--cyan); color: var(--text);
+      padding: 10px 16px; border-radius: 12px; z-index: 60;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5); font-size: 0.88rem; max-width: 90vw; text-align: center;
     }
-    .loader { color: var(--cyan); font-size: 0.85rem; }
+    .loader { color: var(--cyan); font-size: 0.8rem; }
+
+    /* MOBILE BOTTOM QUICK BAR */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 30;
+      padding: 6px 4px;
+      justify-content: space-around;
+    }
+    .mobile-nav button {
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 6px;
+      font-size: 0.7rem;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-radius: 8px;
+      flex: 1;
+    }
+    .mobile-nav button.active { color: var(--cyan); background: rgba(6,182,212,0.08); }
+
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      form.grid-form { grid-template-columns: 1fr; }
+      .mobile-nav { display: flex; }
+      header { padding: 10px 12px; }
+      .brand { font-size: 0.92rem; }
+    }
   </style>
 </head>
 <body>
 
-<!-- LOGIN VIEW -->
+<!-- LOGIN VIEW (ONLY USERNAME & PASSWORD NEEDED) -->
 <div id="loginView" class="login-wrapper">
   <div class="login-card">
     <div class="login-header">
-      <h1>🐔 পোল্ট্রি খামার <span>লগইন</span></h1>
-      <p>খামারের হিসাব দেখতে ও এন্ট্রি দিতে লগইন করুন</p>
+      <h1>🌾 খামার ও কৃষি <span>লগইন</span></h1>
+      <p>আপনার ইউজারনেম ও পাসওয়ার্ড দিয়ে প্রবেশ করুন</p>
     </div>
     <form class="login-form" onsubmit="handleLogin(event)">
       <div id="loginError" class="login-error hidden"></div>
       <div class="form-group">
-        <label>ব্যবহারকারী (User Role)</label>
-        <select id="login-user" required>
-          <option value="Self">আমি (Admin / Self)</option>
-          <option value="Father">বাবা (Father)</option>
-        </select>
+        <label>ইউজারনেম (Username)</label>
+        <input type="text" id="login-username" placeholder="যেমন: abuhossain বা father" autocomplete="username" required />
       </div>
       <div class="form-group">
-        <label>Apps Script Web App URL</label>
-        <input type="url" id="login-url" placeholder="https://script.google.com/macros/s/.../exec" required />
+        <label>পাসওয়ার্ড (Password)</label>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" required />
       </div>
-      <div class="form-group">
-        <label>পাসওয়ার্ড / Secret Token</label>
-        <input type="password" id="login-token" placeholder="আপনার Secret Token দিন" required />
-      </div>
-      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.83rem;">
-        <input type="checkbox" id="login-remember" checked /> এই ডিভাইসে লগইন তথ্য মনে রাখুন
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.84rem;">
+        <input type="checkbox" id="login-remember" checked /> এই ফোনে / ব্রাউজারে লগইন সেভ রাখুন
       </label>
-      <button type="submit" id="loginBtn" style="width:100%; padding:10px;">🔐 লগইন করুন</button>
+      <button type="submit" id="loginBtn" style="width:100%;">🔐 লগইন করুন</button>
     </form>
   </div>
 </div>
 
-<!-- MAIN APP VIEW (HIDDEN UNTIL LOGGED IN) -->
+<!-- MAIN APP VIEW -->
 <div id="appView" class="hidden">
   <header>
     <div class="brand">
-      🐔 পোল্ট্রি খামার <span>হিসাবরক্ষণ</span>
+      🌾 খামার <span>হিসাব</span>
       <span id="activeUserBadge" class="badge badge-cyan"></span>
     </div>
     <div class="header-actions">
       <span id="syncStatus" class="loader"></span>
-      <button class="secondary sm" onclick="loadAllData()">🔄 রিফ্রেশ</button>
-      <button class="danger sm" onclick="handleLogout()">🚪 লগআউট</button>
+      <button class="secondary sm" onclick="loadAllData()">🔄</button>
+      <button class="danger sm" onclick="handleLogout()">লগআউট</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- Navigation Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('dashboard', this)">📊 ড্যাশবোর্ড</button>
-      <button class="tab-btn" onclick="switchTab('transactions', this)">💸 আয়-ব্যয় এন্ট্রি</button>
-      <button class="tab-btn" onclick="switchTab('batches', this)">🐣 ব্যাচ / চালান</button>
-      <button class="tab-btn" onclick="switchTab('liabilities', this)">🧾 ডিলার বাকি</button>
-      <button class="tab-btn" onclick="switchTab('owners', this)">🤝 আমি ও বাবা হিসাব</button>
-      <button class="tab-btn" onclick="switchTab('categories', this)">🏷️ ক্যাটাগরি</button>
+    <!-- Top Scrollable Module Tabs -->
+    <div class="tabs" id="topTabs">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 ড্যাশবোর্ড</button>
+      <button class="tab-btn" data-tab="transactions" onclick="switchTab('transactions')">🐔 পোল্ট্রি আয়-ব্যয়</button>
+      <button class="tab-btn" data-tab="crops" onclick="switchTab('crops')">🌾 চাষের জমি</button>
+      <button class="tab-btn" data-tab="dairy" onclick="switchTab('dairy')">🐄 গোয়ালের গাভী (৩টি)</button>
+      <button class="tab-btn" data-tab="batches" onclick="switchTab('batches')">🐣 ব্যাচ</button>
+      <button class="tab-btn" data-tab="liabilities" onclick="switchTab('liabilities')">🧾 ডিলার বাকি</button>
+      <button class="tab-btn" data-tab="owners" onclick="switchTab('owners')">🤝 আমি ও বাবা</button>
+      <button class="tab-btn" data-tab="users" onclick="switchTab('users')">👤 ইউজার ও পাসওয়ার্ড</button>
     </div>
 
-    <!-- 1. DASHBOARD TAB -->
+    <!-- 1. UNIFIED DASHBOARD -->
     <section id="tab-dashboard">
+      <div class="section-title">🐔 পোল্ট্রি খামার সামারি</div>
       <div class="kpi-grid">
         <div class="card">
           <div class="kpi-title">চলমান ব্যাচ</div>
           <div class="kpi-val text-cyan" id="kpi-batches">0</div>
-          <div class="kpi-sub">Active flocks</div>
         </div>
         <div class="card">
-          <div class="kpi-title">মোট আয়</div>
-          <div class="kpi-val text-green" id="kpi-income">৳ 0</div>
-          <div class="kpi-sub">Total Revenue</div>
-        </div>
-        <div class="card">
-          <div class="kpi-title">মোট ব্যয়</div>
-          <div class="kpi-val text-red" id="kpi-expense">৳ 0</div>
-          <div class="kpi-sub">Total Expense</div>
-        </div>
-        <div class="card">
-          <div class="kpi-title">নিট লাভ / লোকসান</div>
+          <div class="kpi-title">পোল্ট্রি লাভ/ক্ষতি</div>
           <div class="kpi-val" id="kpi-net">৳ 0</div>
-          <div class="kpi-sub">Income - Expense</div>
         </div>
         <div class="card">
           <div class="kpi-title">ডিলার বকেয়া</div>
           <div class="kpi-val text-amber" id="kpi-dealer">৳ 0</div>
-          <div class="kpi-sub">Pending Dealer Due</div>
         </div>
         <div class="card">
-          <div class="kpi-title">মালিকদের পাওনা</div>
+          <div class="kpi-title">আমি ও বাবা পাওনা</div>
           <div class="kpi-val text-cyan" id="kpi-owner">৳ 0</div>
-          <div class="kpi-sub">Self + Father Net</div>
+        </div>
+      </div>
+
+      <div class="section-title">🌾 জমি ও 🐄 গোয়াল সামারি</div>
+      <div class="kpi-grid">
+        <div class="card">
+          <div class="kpi-title">চাষের জমি লাভ/ক্ষতি</div>
+          <div class="kpi-val" id="kpi-crop-net">৳ 0</div>
+          <div class="kpi-sub" id="kpi-crop-sub">আয়: ৳ 0 | ব্যয়: ৳ 0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">মোট দুধ উৎপাদন</div>
+          <div class="kpi-val text-cyan" id="kpi-dairy-liters">0 লিটার</div>
+          <div class="kpi-sub">৩টি গাভীর মোট দুধ</div>
+        </div>
+        <div class="card">
+          <div class="kpi-title">গাভী খাত লাভ/ক্ষতি</div>
+          <div class="kpi-val" id="kpi-dairy-net">৳ 0</div>
+          <div class="kpi-sub" id="kpi-dairy-sub">দুধ বিক্রি: ৳ 0 | খরচ: ৳ 0</div>
         </div>
       </div>
 
       <div class="grid-2">
         <div class="card">
-          <div class="section-title">🐣 ব্যাচভিত্তিক লাভ-ক্ষতি (Batch P&L)</div>
+          <div class="section-title">🐣 ব্যাচভিত্তিক লাভ-ক্ষতি</div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>ব্যাচ</th>
-                  <th>আয়</th>
-                  <th>ব্যয়</th>
-                  <th>লাভ/ক্ষতি</th>
-                </tr>
-              </thead>
+              <thead><tr><th>ব্যাচ</th><th>আয়</th><th>ব্যয়</th><th>লাভ/ক্ষতি</th></tr></thead>
               <tbody id="dash-batch-body"></tbody>
             </table>
           </div>
         </div>
-
         <div class="card">
-          <div class="section-title">🤝 ব্যক্তিগত বিনিয়োগ ও পাওনা (Self vs Father)</div>
+          <div class="section-title">🤝 ব্যক্তিগত বিনিয়োগ ও পাওনা</div>
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>মালিক</th>
-                  <th>খরচ দিয়েছেন</th>
-                  <th>ফেরত নিয়েছেন</th>
-                  <th>নিট পাওনা</th>
-                </tr>
-              </thead>
+              <thead><tr><th>মালিক</th><th>খরচ দিয়েছেন</th><th>ফেরত</th><th>নিট পাওনা</th></tr></thead>
               <tbody id="dash-owner-body"></tbody>
             </table>
           </div>
@@ -296,184 +337,197 @@
       </div>
     </section>
 
-    <!-- 2. TRANSACTIONS TAB -->
+    <!-- 2. POULTRY TRANSACTIONS -->
     <section id="tab-transactions" class="hidden">
-      <div class="card" style="margin-bottom: 20px;">
-        <div class="section-title">➕ নতুন আয় বা ব্যয় যুক্ত করুন</div>
-        <form class="grid-form" id="txnForm" onsubmit="submitTransaction(event)">
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">➕ পোল্ট্রি আয় বা ব্যয় এন্ট্রি</div>
+        <form class="grid-form" onsubmit="submitTransaction(event)">
+          <div class="form-group"><label>তারিখ</label><input type="date" id="txn-date" required /></div>
+          <div class="form-group"><label>ব্যাচ</label><select id="txn-batch" required></select></div>
           <div class="form-group">
-            <label>তারিখ</label>
-            <input type="date" id="txn-date" required />
-          </div>
-          <div class="form-group">
-            <label>ব্যাচ সিলেক্ট করুন</label>
-            <select id="txn-batch" required></select>
-          </div>
-          <div class="form-group">
-            <label>ধরন (Type)</label>
+            <label>ধরন</label>
             <select id="txn-type" onchange="updateCategoryDropdown()" required>
               <option value="Expense">ব্যয় (Expense)</option>
               <option value="Income">আয় (Income)</option>
             </select>
           </div>
+          <div class="form-group"><label>ক্যাটাগরি</label><select id="txn-category" required></select></div>
+          <div class="form-group"><label>টাকা (৳)</label><input type="number" id="txn-amount" min="1" step="any" required /></div>
           <div class="form-group">
-            <label>ক্যাটাগরি</label>
-            <select id="txn-category" required></select>
-          </div>
-          <div class="form-group">
-            <label>টাকার পরিমাণ (৳)</label>
-            <input type="number" id="txn-amount" min="1" step="any" placeholder="যেমন: 5000" required />
-          </div>
-          <div class="form-group">
-            <label>কে টাকা দিল / পেল?</label>
+            <label>কে দিল / পেল?</label>
             <select id="txn-paidby" onchange="toggleDueFields()" required>
-              <option value="Self">আমি দিয়েছি (Self)</option>
-              <option value="Father">বাবা দিয়েছেন (Father)</option>
-              <option value="Farm_Cash">খামারের ক্যাশ (Farm_Cash)</option>
-              <option value="Due">বাকিতে ক্রয় (Due)</option>
+              <option value="Self">আমি (Self)</option>
+              <option value="Father">বাবা (Father)</option>
+              <option value="Farm_Cash">খামার ক্যাশ (Farm_Cash)</option>
+              <option value="Due">বাকিতে (Due)</option>
             </select>
           </div>
-          <div class="form-group hidden" id="due-party-group">
-            <label>ডিলার / দোকানের নাম</label>
-            <input type="text" id="txn-party" placeholder="যেমন: ভাই ভাই ফিড" />
-          </div>
-          <div class="form-group">
-            <label>নোট / বিবরণ</label>
-            <input type="text" id="txn-note" placeholder="বিস্তারিত লিখুন..." />
-          </div>
-          <div class="form-group" style="justify-content: flex-end;">
-            <button type="submit">সেভ করুন</button>
-          </div>
+          <div class="form-group hidden" id="due-party-group"><label>ডিলারের নাম</label><input type="text" id="txn-party" /></div>
+          <div class="form-group"><label>নোট</label><input type="text" id="txn-note" placeholder="বিবরণ..." /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">সেভ করুন</button></div>
         </form>
       </div>
-
       <div class="card">
         <div class="section-title">
-          <span>📜 লেনদেনের তালিকা</span>
-          <select id="filter-batch" onchange="renderTransactions()" style="max-width: 180px;">
-            <option value="">সব ব্যাচ</option>
-          </select>
+          <span>📜 পোল্ট্রি লেনদেন</span>
+          <select id="filter-batch" onchange="renderTransactions()" style="max-width:160px;"><option value="">সব ব্যাচ</option></select>
         </div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>তারিখ</th>
-                <th>ব্যাচ</th>
-                <th>ধরন</th>
-                <th>ক্যাটাগরি</th>
-                <th>টাকা</th>
-                <th>মাধ্যম</th>
-                <th>নোট</th>
-              </tr>
-            </thead>
+            <thead><tr><th>তারিখ</th><th>ব্যাচ</th><th>ধরন</th><th>ক্যাটাগরি</th><th>টাকা</th><th>মাধ্যম</th><th>নোট</th></tr></thead>
             <tbody id="txn-table-body"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 3. BATCHES TAB -->
-    <section id="tab-batches" class="hidden">
-      <div class="card" style="margin-bottom: 20px;">
-        <div class="section-title">🐣 নতুন ব্যাচ / চালান খুলুন</div>
-        <form class="grid-form" onsubmit="submitBatch(event)">
+    <!-- 3. CROPS & LAND MODULE (চাষের জমি) -->
+    <section id="tab-crops" class="hidden">
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">🌾 চাষের জমির আয়-ব্যয় এন্ট্রি</div>
+        <form class="grid-form" onsubmit="submitCrop(event)">
+          <div class="form-group"><label>তারিখ</label><input type="date" id="crop-date" required /></div>
+          <div class="form-group"><label>জমি / ফসলের নাম</label><input type="text" id="crop-plot" placeholder="যেমন: পূর্ব মাঠ - বোরো ধান" required /></div>
           <div class="form-group">
-            <label>Batch ID (ইউনিক)</label>
-            <input type="text" id="batch-id" placeholder="যেমন: B-03" required />
-          </div>
-          <div class="form-group">
-            <label>ব্যাচের নাম</label>
-            <input type="text" id="batch-name" placeholder="যেমন: Batch 03 - Broiler 1500" required />
-          </div>
-          <div class="form-group">
-            <label>শুরুর তারিখ</label>
-            <input type="date" id="batch-date" required />
+            <label>ধরন</label>
+            <select id="crop-type" required>
+              <option value="Expense">খরচ (Expense)</option>
+              <option value="Income">ফসল বিক্রি / আয় (Income)</option>
+            </select>
           </div>
           <div class="form-group">
-            <label>বাচ্চার সংখ্যা</label>
-            <input type="number" id="batch-chicks" min="1" placeholder="1500" required />
+            <label>খাত / ক্যাটাগরি</label>
+            <select id="crop-cat" required>
+              <option value="বীজ ও চারা / Seeds">বীজ ও চারা / Seeds</option>
+              <option value="সার ও কীটনাশক / Fertilizer">সার ও কীটনাশক / Fertilizer</option>
+              <option value="সেচ ও চাষ / Irrigation & Tillage">সেচ ও চাষ / Irrigation & Tillage</option>
+              <option value="শ্রমিক মজুরি / Labor">শ্রমিক মজুরি / Labor</option>
+              <option value="ফসল বিক্রি / Crop Harvest Sale">ফসল বিক্রি / Crop Harvest Sale</option>
+              <option value="অন্যান্য / Other">অন্যান্য / Other</option>
+            </select>
           </div>
-          <div class="form-group" style="justify-content: flex-end;">
-            <button type="submit">ব্যাচ তৈরি করুন</button>
+          <div class="form-group"><label>টাকা (৳)</label><input type="number" id="crop-amount" min="1" step="any" required /></div>
+          <div class="form-group">
+            <label>কে দিল / পেল?</label>
+            <select id="crop-paidby" required>
+              <option value="Self">আমি (Self)</option>
+              <option value="Father">বাবা (Father)</option>
+              <option value="Farm_Cash">খামার ক্যাশ (Farm_Cash)</option>
+            </select>
           </div>
+          <div class="form-group"><label>নোট</label><input type="text" id="crop-note" placeholder="বিস্তারিত..." /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">জমির হিসাব সেভ</button></div>
         </form>
       </div>
-
       <div class="card">
-        <div class="section-title">📋 সব ব্যাচের হিসাব</div>
+        <div class="section-title">📋 চাষের জমির খতিয়ান</div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>নাম</th>
-                <th>তারিখ</th>
-                <th>বাচ্চা</th>
-                <th>স্ট্যাটাস</th>
-                <th>মোট আয়</th>
-                <th>মোট ব্যয়</th>
-                <th>লাভ/ক্ষতি</th>
-                <th>ডিলার বাকি</th>
-              </tr>
-            </thead>
+            <thead><tr><th>তারিখ</th><th>জমি / ফসল</th><th>ধরন</th><th>খাত</th><th>টাকা</th><th>মাধ্যম</th><th>নোট</th></tr></thead>
+            <tbody id="crops-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. DAIRY COWS MODULE (৩টি গাভী) -->
+    <section id="tab-dairy" class="hidden">
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">🐄 গোয়ালের গাভীর দুধ ও খাবারের হিসাব</div>
+        <form class="grid-form" onsubmit="submitDairy(event)">
+          <div class="form-group"><label>তারিখ</label><input type="date" id="dairy-date" required /></div>
+          <div class="form-group">
+            <label>গাভী সিলেক্ট করুন</label>
+            <select id="dairy-cow" required>
+              <option value="সব গাভী (All 3 Cows)">সব গাভী (All 3 Cows)</option>
+              <option value="গাভী-১ (Cow 1)">গাভী-১ (Cow 1)</option>
+              <option value="গাভী-২ (Cow 2)">গাভী-২ (Cow 2)</option>
+              <option value="গাভী-৩ (Cow 3)">গাভী-৩ (Cow 3)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>হিসাবের ধরন</label>
+            <select id="dairy-type" required>
+              <option value="Milk_Sale">দুধ বিক্রি (Milk Sale - আয়)</option>
+              <option value="Feed_Medicine">খাবার / ভুসি / ওষুধ (খরচ)</option>
+              <option value="Milk_Log">শুধু দুধ দোহন রেকর্ড (লিটার)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>দুধের পরিমাণ (লিটার)</label><input type="number" id="dairy-liters" min="0" step="0.1" value="0" /></div>
+          <div class="form-group"><label>টাকার পরিমাণ (৳)</label><input type="number" id="dairy-amount" min="0" step="any" value="0" /></div>
+          <div class="form-group">
+            <label>কে দিল / পেল?</label>
+            <select id="dairy-paidby" required>
+              <option value="Father">বাবা (Father)</option>
+              <option value="Self">আমি (Self)</option>
+              <option value="Farm_Cash">খামার ক্যাশ (Farm_Cash)</option>
+            </select>
+          </div>
+          <div class="form-group"><label>নোট</label><input type="text" id="dairy-note" placeholder="যেমন: সকাল-বিকাল দুধ / ভুসি-খৈল" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">গাভীর হিসাব সেভ</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="section-title">🥛 গোয়ালের দৈনিক রেকর্ড</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>তারিখ</th><th>গাভী</th><th>ধরন</th><th>দুধ (লিটার)</th><th>টাকা</th><th>মাধ্যম</th><th>নোট</th></tr></thead>
+            <tbody id="dairy-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. BATCHES -->
+    <section id="tab-batches" class="hidden">
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">🐣 নতুন ব্যাচ খুলুন</div>
+        <form class="grid-form" onsubmit="submitBatch(event)">
+          <div class="form-group"><label>Batch ID</label><input type="text" id="batch-id" placeholder="B-03" required /></div>
+          <div class="form-group"><label>ব্যাচের নাম</label><input type="text" id="batch-name" placeholder="Batch 03 - Broiler" required /></div>
+          <div class="form-group"><label>শুরুর তারিখ</label><input type="date" id="batch-date" required /></div>
+          <div class="form-group"><label>বাচ্চার সংখ্যা</label><input type="number" id="batch-chicks" min="1" required /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">ব্যাচ তৈরি</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <div class="section-title">📋 সব ব্যাচ</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>নাম</th><th>তারিখ</th><th>বাচ্চা</th><th>স্ট্যাটাস</th><th>আয়</th><th>ব্যয়</th><th>লাভ/ক্ষতি</th><th>বাকি</th></tr></thead>
             <tbody id="batches-table-body"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 4. LIABILITIES TAB -->
+    <!-- 6. LIABILITIES -->
     <section id="tab-liabilities" class="hidden">
-      <div class="card" style="margin-bottom: 20px;">
-        <div class="section-title">💳 ডিলার বাকি পরিশোধ করুন</div>
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">💳 ডিলার বাকি পরিশোধ</div>
         <form class="grid-form" onsubmit="submitPayLiability(event)">
-          <div class="form-group">
-            <label>বাকি আইডি সিলেক্ট করুন</label>
-            <select id="pay-due-id" required></select>
-          </div>
-          <div class="form-group">
-            <label>পরিশোধের পরিমাণ (৳)</label>
-            <input type="number" id="pay-due-amount" min="1" step="any" placeholder="যেমন: 5000" required />
-          </div>
-          <div class="form-group" style="justify-content: flex-end;">
-            <button type="submit">পরিশোধ আপডেট করুন</button>
-          </div>
+          <div class="form-group"><label>বাকি আইডি</label><select id="pay-due-id" required></select></div>
+          <div class="form-group"><label>পরিশোধের টাকা (৳)</label><input type="number" id="pay-due-amount" min="1" step="any" required /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">আপডেট করুন</button></div>
         </form>
       </div>
-
       <div class="card">
-        <div class="section-title">🧾 ডিলার ও দোকানের বকেয়া তালিকা</div>
+        <div class="section-title">🧾 ডিলার বকেয়া তালিকা</div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>Due ID</th>
-                <th>তারিখ</th>
-                <th>ব্যাচ</th>
-                <th>ডিলার / দোকান</th>
-                <th>বিবরণ</th>
-                <th>মোট বাকি</th>
-                <th>পরিশোধিত</th>
-                <th>অবশিষ্ট</th>
-                <th>স্ট্যাটাস</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>তারিখ</th><th>ব্যাচ</th><th>ডিলার</th><th>মোট বাকি</th><th>পরিশোধিত</th><th>অবশিষ্ট</th><th>স্ট্যাটাস</th></tr></thead>
             <tbody id="liabilities-table-body"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 5. OWNERS TAB -->
+    <!-- 7. OWNERS -->
     <section id="tab-owners" class="hidden">
-      <div class="card" style="margin-bottom: 20px;">
-        <div class="section-title">💸 মালিককে টাকা ফেরত / পরিশোধ এন্ট্রি</div>
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">💸 মালিককে টাকা ফেরত এন্ট্রি</div>
         <form class="grid-form" onsubmit="submitRepayment(event)">
-          <div class="form-group">
-            <label>তারিখ</label>
-            <input type="date" id="rep-date" required />
-          </div>
+          <div class="form-group"><label>তারিখ</label><input type="date" id="rep-date" required /></div>
           <div class="form-group">
             <label>কাকে ফেরত দেওয়া হচ্ছে?</label>
             <select id="rep-owner" required>
@@ -481,99 +535,79 @@
               <option value="Father">বাবা (Father)</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>টাকার পরিমাণ (৳)</label>
-            <input type="number" id="rep-amount" min="1" step="any" required />
-          </div>
-          <div class="form-group">
-            <label>নোট</label>
-            <input type="text" id="rep-note" placeholder="যেমন: ব্যাচ-১ বিক্রির টাকা থেকে ফেরত" />
-          </div>
-          <div class="form-group" style="justify-content: flex-end;">
-            <button type="submit">ফেরত এন্ট্রি দিন</button>
-          </div>
+          <div class="form-group"><label>পরিমাণ (৳)</label><input type="number" id="rep-amount" min="1" step="any" required /></div>
+          <div class="form-group"><label>নোট</label><input type="text" id="rep-note" /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">ফেরত সেভ</button></div>
         </form>
       </div>
-
       <div class="card">
-        <div class="section-title">📜 মালিকদের টাকা ফেরতের ইতিহাস</div>
+        <div class="section-title">📜 ফেরতের ইতিহাস</div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>তারিখ</th>
-                <th>মালিক</th>
-                <th>পরিমাণ</th>
-                <th>মাধ্যম</th>
-                <th>নোট</th>
-              </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>তারিখ</th><th>মালিক</th><th>পরিমাণ</th><th>মাধ্যম</th><th>নোট</th></tr></thead>
             <tbody id="repayments-table-body"></tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- 6. CATEGORIES TAB -->
-    <section id="tab-categories" class="hidden">
-      <div class="card" style="margin-bottom: 20px;">
-        <div class="section-title">🏷️ নতুন ক্যাটাগরি যোগ করুন</div>
-        <form class="grid-form" onsubmit="submitCategory(event)">
+    <!-- 8. USERS & PASSWORD MANAGEMENT -->
+    <section id="tab-users" class="hidden">
+      <div class="card" style="margin-bottom: 18px;">
+        <div class="section-title">👤 নতুন ইউজার যোগ করুন (পাসওয়ার্ড SHA-256 হ্যাশ হবে)</div>
+        <form class="grid-form" onsubmit="submitNewUser(event)">
+          <div class="form-group"><label>ইউজারনেম (Username)</label><input type="text" id="new-username" placeholder="যেমন: brother" required /></div>
+          <div class="form-group"><label>পূর্ণ নাম (Full Name)</label><input type="text" id="new-fullname" placeholder="যেমন: ছোট ভাই" required /></div>
           <div class="form-group">
-            <label>ধরন</label>
-            <select id="cat-type" required>
-              <option value="Expense">Expense (ব্যয়)</option>
-              <option value="Income">Income (আয়)</option>
+            <label>রোল (Role)</label>
+            <select id="new-role" required>
+              <option value="Self">Self</option>
+              <option value="Father">Father</option>
             </select>
           </div>
-          <div class="form-group">
-            <label>ক্যাটাগরির নাম</label>
-            <input type="text" id="cat-name" placeholder="যেমন: ভ্যাকসিন / Vaccine" required />
-          </div>
-          <div class="form-group">
-            <label>বিবরণ</label>
-            <input type="text" id="cat-desc" placeholder="সংক্ষিপ্ত বিবরণ" />
-          </div>
-          <div class="form-group" style="justify-content: flex-end;">
-            <button type="submit">যোগ করুন</button>
-          </div>
+          <div class="form-group"><label>নতুন পাসওয়ার্ড</label><input type="password" id="new-password" minlength="4" placeholder="কমপক্ষে ৪ অক্ষর" required /></div>
+          <div class="form-group" style="justify-content:flex-end;"><button type="submit">ইউজার তৈরি করুন</button></div>
         </form>
       </div>
-
       <div class="card">
-        <div class="section-title">📂 নির্ধারিত ক্যাটাগরি সমূহ</div>
+        <div class="section-title">🔐 নিবন্ধিত ইউজার তালিকা</div>
         <div class="table-wrap">
           <table>
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>ধরন</th>
-                <th>ক্যাটাগরির নাম</th>
-                <th>বিবরণ</th>
-              </tr>
-            </thead>
-            <tbody id="categories-table-body"></tbody>
+            <thead><tr><th>ID</th><th>ইউজারনেম</th><th>নাম (Full Name)</th><th>রোল</th><th>স্ট্যাটাস</th></tr></thead>
+            <tbody id="users-table-body"></tbody>
           </table>
         </div>
       </div>
     </section>
   </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="mobile-nav">
+    <button class="active" data-tab="dashboard" onclick="switchTab('dashboard')">📊<span>ড্যাশবোর্ড</span></button>
+    <button data-tab="transactions" onclick="switchTab('transactions')">🐔<span>পোল্ট্রি</span></button>
+    <button data-tab="crops" onclick="switchTab('crops')">🌾<span>জমি</span></button>
+    <button data-tab="dairy" onclick="switchTab('dairy')">🐄<span>গাভী</span></button>
+    <button data-tab="owners" onclick="switchTab('owners')">🤝<span>হিসাব</span></button>
+  </nav>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
 <script>
+  // আপনার Apps Script Web App URL এখানে একবার বসিয়ে দিলেই আর কখনো URL বা Token দিতে হবে না:
+  const API_URL = 'YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
   const STATE = {
-    url: '',
-    token: '',
-    user: 'Self',
+    session: null,
     categories: { income: [], expense: [], all: [] },
     batches: [],
     transactions: [],
     liabilities: [],
     owners: [],
-    repayments: []
+    repayments: [],
+    crops: [],
+    dairy: [],
+    users: []
   };
 
   function fmt(num) {
@@ -598,20 +632,31 @@
     }
   }
 
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
-    document.getElementById('tab-' + tabId).classList.remove('hidden');
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+  // Client-side SHA-256 Password Hashing (প্লেন পাসওয়ার্ড কখনো নেটওয়ার্কে যাবে না)
+  async function sha256Hex(plainText) {
+    const enc = new TextEncoder().encode(plainText);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', enc);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map(b => b.toString(16).padStart(2, '0'))
+      .join('');
   }
 
-  async function apiGet(action, customUrl, customToken) {
-    const baseUrl = customUrl || STATE.url;
-    const tok = customToken || STATE.token;
-    if (!baseUrl || !tok) throw new Error('Web App URL ও পাসওয়ার্ড দিন');
-    const u = new URL(baseUrl);
+  function switchTab(tabId) {
+    document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+    document.querySelectorAll('.tab-btn, .mobile-nav button').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function apiGet(action) {
+    if (!STATE.session) throw new Error('লগইন করা নেই');
+    const u = new URL(API_URL);
     u.searchParams.set('action', action);
-    u.searchParams.set('token', tok);
+    u.searchParams.set('username', STATE.session.username);
+    u.searchParams.set('passwordHash', STATE.session.passwordHash);
     const res = await fetch(u.toString());
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'API Error');
@@ -619,11 +664,16 @@
   }
 
   async function apiPost(action, data) {
-    if (!STATE.url || !STATE.token) throw new Error('সেশন পাওয়া যায়নি, আবার লগইন করুন');
-    const res = await fetch(STATE.url, {
+    if (!STATE.session) throw new Error('লগইন করা নেই');
+    const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ token: STATE.token, action: action, data: data })
+      body: JSON.stringify({
+        username: STATE.session.username,
+        passwordHash: STATE.session.passwordHash,
+        action: action,
+        data: data
+      })
     });
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'POST Error');
@@ -633,30 +683,47 @@
   async function handleLogin(e) {
     e.preventDefault();
     showLoginError('');
+    if (!API_URL || API_URL.includes('YOUR_APPS_SCRIPT')) {
+      showLoginError('প্রথমে কোডে API_URL সেট করুন।');
+      return;
+    }
+
     const btn = document.getElementById('loginBtn');
-    const user = document.getElementById('login-user').value;
-    const url = document.getElementById('login-url').value.trim();
-    const token = document.getElementById('login-token').value.trim();
+    const username = document.getElementById('login-username').value.trim();
+    const password = document.getElementById('login-password').value;
     const remember = document.getElementById('login-remember').checked;
 
     btn.disabled = true;
     btn.textContent = 'যাচাই হচ্ছে...';
 
     try {
-      // Apps Script টোকেন যাচাই করার জন্য dashboard কল করে টেস্ট করা হচ্ছে
-      const dash = await apiGet('dashboard', url, token);
+      const passwordHash = await sha256Hex(password);
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'login',
+          username: username,
+          passwordHash: passwordHash
+        })
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'ইউজারনেম বা পাসওয়ার্ড ভুল');
 
-      STATE.user = user;
-      STATE.url = url;
-      STATE.token = token;
+      STATE.session = {
+        username: json.data.username,
+        fullName: json.data.fullName,
+        role: json.data.role,
+        passwordHash: passwordHash
+      };
 
       const store = remember ? localStorage : sessionStorage;
-      store.setItem('pf_session', JSON.stringify({ user, url, token }));
-      if (!remember) localStorage.removeItem('pf_session');
+      store.setItem('agro_user_session', JSON.stringify(STATE.session));
+      if (!remember) localStorage.removeItem('agro_user_session');
 
-      enterApp(dash);
+      enterApp();
     } catch (err) {
-      showLoginError('লগইন ব্যর্থ হয়েছে: ' + (err.message.includes('Unauthorized') ? 'ভুল পাসওয়ার্ড / Secret Token!' : err.message));
+      showLoginError(err.message);
     } finally {
       btn.disabled = false;
       btn.textContent = '🔐 লগইন করুন';
@@ -664,51 +731,57 @@
   }
 
   function handleLogout() {
-    STATE.token = '';
-    localStorage.removeItem('pf_session');
-    sessionStorage.removeItem('pf_session');
-    document.getElementById('login-token').value = '';
+    STATE.session = null;
+    localStorage.removeItem('agro_user_session');
+    sessionStorage.removeItem('agro_user_session');
+    document.getElementById('login-password').value = '';
     document.getElementById('appView').classList.add('hidden');
     document.getElementById('loginView').classList.remove('hidden');
     showToast('লগআউট সম্পন্ন হয়েছে');
   }
 
-  async function enterApp(prefetchedDash) {
+  async function enterApp() {
     document.getElementById('loginView').classList.add('hidden');
     document.getElementById('appView').classList.remove('hidden');
-    document.getElementById('activeUserBadge').textContent = STATE.user === 'Father' ? '👤 বাবা (Father)' : '👤 আমি (Self)';
-    document.getElementById('txn-paidby').value = STATE.user;
-    await loadAllData(prefetchedDash);
+    document.getElementById('activeUserBadge').textContent = '👤 ' + STATE.session.fullName;
+
+    // লগইন করা ইউজারের রোল অনুযায়ী ফর্মগুলোতে ডিফল্ট সিলেক্ট করে দেওয়া
+    ['txn-paidby', 'crop-paidby', 'dairy-paidby'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && (STATE.session.role === 'Self' || STATE.session.role === 'Father')) {
+        el.value = STATE.session.role;
+      }
+    });
+
+    await loadAllData();
   }
 
-  async function loadAllData(prefetchedDash) {
+  async function loadAllData() {
     const statusEl = document.getElementById('syncStatus');
     statusEl.textContent = 'লোড হচ্ছে...';
     try {
-      const [dash, cats, txns, liabs, ownerData] = await Promise.all([
-        prefetchedDash ? Promise.resolve(prefetchedDash) : apiGet('dashboard'),
-        apiGet('categories'),
-        apiGet('transactions'),
-        apiGet('liabilities'),
-        apiGet('owner_accounts')
-      ]);
+      const data = await apiGet('all_data');
+      STATE.batches = data.batches || [];
+      STATE.categories = data.categories || { income: [], expense: [], all: [] };
+      STATE.transactions = data.transactions || [];
+      STATE.liabilities = data.liabilities || [];
+      STATE.owners = data.owners || [];
+      STATE.repayments = data.repayments || [];
+      STATE.crops = data.crops || [];
+      STATE.dairy = data.dairy || [];
+      STATE.users = data.users || [];
 
-      STATE.batches = dash.batches || [];
-      STATE.categories = cats || { income: [], expense: [], all: [] };
-      STATE.transactions = txns || [];
-      STATE.liabilities = liabs || [];
-      STATE.owners = ownerData.owners || [];
-      STATE.repayments = ownerData.repayments || [];
-
-      renderDashboard(dash);
+      renderDashboard(data.dashboard);
       populateDropdowns();
       renderTransactions();
+      renderCrops();
+      renderDairy();
       renderBatches();
       renderLiabilities();
       renderOwners();
-      renderCategories();
+      renderUsers();
 
-      statusEl.textContent = 'কানেক্টেড ✓';
+      statusEl.textContent = 'আপডেট ✓';
     } catch (err) {
       statusEl.textContent = 'ত্রুটি!';
       showToast('সমস্যা: ' + err.message);
@@ -717,9 +790,6 @@
 
   function renderDashboard(dash) {
     document.getElementById('kpi-batches').textContent = dash.activeBatchesCount || 0;
-    document.getElementById('kpi-income').textContent = fmt(dash.totalIncome);
-    document.getElementById('kpi-expense').textContent = fmt(dash.totalExpense);
-
     const netEl = document.getElementById('kpi-net');
     const net = Number(dash.netProfitLoss || 0);
     netEl.textContent = fmt(net);
@@ -728,8 +798,22 @@
     document.getElementById('kpi-dealer').textContent = fmt(dash.totalDealerDue);
     document.getElementById('kpi-owner').textContent = fmt(dash.totalOwnerLiability);
 
-    const dashBatchBody = document.getElementById('dash-batch-body');
-    dashBatchBody.innerHTML = STATE.batches.map(b => {
+    // Crops summary
+    const cropNetEl = document.getElementById('kpi-crop-net');
+    const cropNet = Number(dash.cropNet || 0);
+    cropNetEl.textContent = fmt(cropNet);
+    cropNetEl.className = 'kpi-val ' + (cropNet >= 0 ? 'text-green' : 'text-red');
+    document.getElementById('kpi-crop-sub').textContent = `আয়: ${fmt(dash.cropIncome)} | ব্যয়: ${fmt(dash.cropExpense)}`;
+
+    // Dairy summary
+    document.getElementById('kpi-dairy-liters').textContent = (dash.dairyLiters || 0) + ' লিটার';
+    const dairyNetEl = document.getElementById('kpi-dairy-net');
+    const dairyNet = Number(dash.dairyNet || 0);
+    dairyNetEl.textContent = fmt(dairyNet);
+    dairyNetEl.className = 'kpi-val ' + (dairyNet >= 0 ? 'text-green' : 'text-red');
+    document.getElementById('kpi-dairy-sub').textContent = `দুধ বিক্রি: ${fmt(dash.dairyIncome)} | খরচ: ${fmt(dash.dairyExpense)}`;
+
+    document.getElementById('dash-batch-body').innerHTML = STATE.batches.map(b => {
       const pl = Number(b['Net Profit / Loss'] || 0);
       return `<tr>
         <td><strong>${b['Batch ID']}</strong><br><small style="color:var(--muted)">${b['Batch Name']}</small></td>
@@ -739,8 +823,7 @@
       </tr>`;
     }).join('');
 
-    const dashOwnerBody = document.getElementById('dash-owner-body');
-    dashOwnerBody.innerHTML = STATE.owners.map(o => `<tr>
+    document.getElementById('dash-owner-body').innerHTML = STATE.owners.map(o => `<tr>
       <td><strong>${o['Owner']}</strong></td>
       <td>${fmt(o['Total Unsettled Investment'])}</td>
       <td>${fmt(o['Total Reimbursed / Withdrawn'])}</td>
@@ -752,12 +835,11 @@
     const batchOpts = STATE.batches.map(b => `<option value="${b['Batch ID']}">${b['Batch ID']} - ${b['Batch Name']}</option>`).join('');
     document.getElementById('txn-batch').innerHTML = batchOpts;
     document.getElementById('filter-batch').innerHTML = '<option value="">সব ব্যাচ</option>' + batchOpts;
-
     updateCategoryDropdown();
 
     const unpaidLiabs = STATE.liabilities.filter(l => Number(l['Remaining Due'] || 0) > 0);
     document.getElementById('pay-due-id').innerHTML = unpaidLiabs.length
-      ? unpaidLiabs.map(l => `<option value="${l['Due ID']}">${l['Due ID']} - ${l['Party / Supplier Name']} (বাকি: ${fmt(l['Remaining Due'])})</option>`).join('')
+      ? unpaidLiabs.map(l => `<option value="${l['Due ID']}">${l['Due ID']} - ${l['Party / Supplier Name']} (${fmt(l['Remaining Due'])})</option>`).join('')
       : '<option value="">কোনো বকেয়া নেই</option>';
   }
 
@@ -771,27 +853,53 @@
   }
 
   function toggleDueFields() {
-    const val = document.getElementById('txn-paidby').value;
-    document.getElementById('due-party-group').classList.toggle('hidden', val !== 'Due');
+    document.getElementById('due-party-group').classList.toggle('hidden', document.getElementById('txn-paidby').value !== 'Due');
   }
 
   function renderTransactions() {
     const filterBatch = document.getElementById('filter-batch').value;
-    const list = filterBatch
-      ? STATE.transactions.filter(t => String(t['Batch ID']) === filterBatch)
-      : STATE.transactions;
-
+    const list = filterBatch ? STATE.transactions.filter(t => String(t['Batch ID']) === filterBatch) : STATE.transactions;
     document.getElementById('txn-table-body').innerHTML = [...list].reverse().map(t => {
       const isInc = t['Type'] === 'Income';
-      const dateStr = String(t['Date'] || '').slice(0, 10);
       return `<tr>
-        <td>${dateStr}</td>
+        <td>${String(t['Date'] || '').slice(0, 10)}</td>
         <td><span class="badge badge-cyan">${t['Batch ID']}</span></td>
         <td><span class="badge ${isInc ? 'badge-green' : 'badge-red'}">${t['Type']}</span></td>
         <td>${t['Category']}</td>
         <td class="${isInc ? 'text-green' : 'text-red'}"><strong>${fmt(t['Amount'])}</strong></td>
         <td>${t['Paid / Received By']}</td>
         <td>${t['Note'] || ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderCrops() {
+    document.getElementById('crops-table-body').innerHTML = [...STATE.crops].reverse().map(c => {
+      const isInc = c['Type'] === 'Income';
+      return `<tr>
+        <td>${String(c['Date'] || '').slice(0, 10)}</td>
+        <td><strong>${c['Plot / Crop Name'] || c['Plot_Crop_Name']}</strong></td>
+        <td><span class="badge ${isInc ? 'badge-green' : 'badge-red'}">${c['Type']}</span></td>
+        <td>${c['Category']}</td>
+        <td class="${isInc ? 'text-green' : 'text-red'}"><strong>${fmt(c['Amount'])}</strong></td>
+        <td>${c['Paid / Received By'] || c['Paid_By']}</td>
+        <td>${c['Note'] || ''}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderDairy() {
+    document.getElementById('dairy-table-body').innerHTML = [...STATE.dairy].reverse().map(d => {
+      const rType = d['Record Type'] || d['Record_Type'];
+      const isSale = rType === 'Milk_Sale';
+      return `<tr>
+        <td>${String(d['Date'] || '').slice(0, 10)}</td>
+        <td><strong>${d['Cow Name'] || d['Cow_Name']}</strong></td>
+        <td><span class="badge ${isSale ? 'badge-green' : (rType === 'Milk_Log' ? 'badge-cyan' : 'badge-red')}">${rType}</span></td>
+        <td><strong>${d['Milk (Liters)'] || d['Milk_Liters'] || 0} L</strong></td>
+        <td class="${isSale ? 'text-green' : 'text-red'}">${fmt(d['Amount'])}</td>
+        <td>${d['Paid / Received By'] || d['Paid_Or_Received_By']}</td>
+        <td>${d['Note'] || ''}</td>
       </tr>`;
     }).join('');
   }
@@ -819,7 +927,6 @@
       <td>${String(l['Date'] || '').slice(0, 10)}</td>
       <td>${l['Batch ID']}</td>
       <td>${l['Party / Supplier Name']}</td>
-      <td>${l['Description']}</td>
       <td>${fmt(l['Total Due'])}</td>
       <td class="text-green">${fmt(l['Paid Amount'])}</td>
       <td class="text-amber"><strong>${fmt(l['Remaining Due'])}</strong></td>
@@ -838,12 +945,13 @@
     </tr>`).join('');
   }
 
-  function renderCategories() {
-    document.getElementById('categories-table-body').innerHTML = STATE.categories.all.map(c => `<tr>
-      <td>${c['Category ID']}</td>
-      <td><span class="badge ${c['Type'] === 'Income' ? 'badge-green' : 'badge-red'}">${c['Type']}</span></td>
-      <td><strong>${c['Category Name (বাংলা / English)']}</strong></td>
-      <td>${c['Description']}</td>
+  function renderUsers() {
+    document.getElementById('users-table-body').innerHTML = STATE.users.map(u => `<tr>
+      <td>${u['User_ID']}</td>
+      <td><strong>${u['Username']}</strong></td>
+      <td>${u['Full_Name']}</td>
+      <td><span class="badge badge-cyan">${u['Role']}</span></td>
+      <td><span class="badge badge-green">${u['Status']}</span></td>
     </tr>`).join('');
   }
 
@@ -863,11 +971,50 @@
       });
       document.getElementById('txn-amount').value = '';
       document.getElementById('txn-note').value = '';
-      showToast('লেনদেন যুক্ত হয়েছে!');
+      showToast('পোল্ট্রি লেনদেন সেভ হয়েছে!');
       await loadAllData();
-    } catch (err) {
-      showToast('ত্রুটি: ' + err.message);
-    }
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
+  }
+
+  async function submitCrop(e) {
+    e.preventDefault();
+    try {
+      showToast('জমির হিসাব সেভ হচ্ছে...');
+      await apiPost('add_crop', {
+        date: document.getElementById('crop-date').value,
+        plotCropName: document.getElementById('crop-plot').value.trim(),
+        type: document.getElementById('crop-type').value,
+        category: document.getElementById('crop-cat').value,
+        amount: Number(document.getElementById('crop-amount').value),
+        paidBy: document.getElementById('crop-paidby').value,
+        note: document.getElementById('crop-note').value.trim()
+      });
+      document.getElementById('crop-amount').value = '';
+      document.getElementById('crop-note').value = '';
+      showToast('জমির হিসাব যুক্ত হয়েছে!');
+      await loadAllData();
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
+  }
+
+  async function submitDairy(e) {
+    e.preventDefault();
+    try {
+      showToast('গাভীর হিসাব সেভ হচ্ছে...');
+      await apiPost('add_dairy', {
+        date: document.getElementById('dairy-date').value,
+        cowName: document.getElementById('dairy-cow').value,
+        recordType: document.getElementById('dairy-type').value,
+        milkLiters: Number(document.getElementById('dairy-liters').value || 0),
+        amount: Number(document.getElementById('dairy-amount').value || 0),
+        paidBy: document.getElementById('dairy-paidby').value,
+        note: document.getElementById('dairy-note').value.trim()
+      });
+      document.getElementById('dairy-liters').value = '0';
+      document.getElementById('dairy-amount').value = '0';
+      document.getElementById('dairy-note').value = '';
+      showToast('গাভীর হিসাব যুক্ত হয়েছে!');
+      await loadAllData();
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
   }
 
   async function submitBatch(e) {
@@ -883,9 +1030,7 @@
       e.target.reset();
       showToast('নতুন ব্যাচ যুক্ত হয়েছে!');
       await loadAllData();
-    } catch (err) {
-      showToast('ত্রুটি: ' + err.message);
-    }
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
   }
 
   async function submitPayLiability(e) {
@@ -901,9 +1046,7 @@
       document.getElementById('pay-due-amount').value = '';
       showToast('বাকি পরিশোধ আপডেট হয়েছে!');
       await loadAllData();
-    } catch (err) {
-      showToast('ত্রুটি: ' + err.message);
-    }
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
   }
 
   async function submitRepayment(e) {
@@ -920,46 +1063,40 @@
       document.getElementById('rep-note').value = '';
       showToast('ফেরত হিসাব যুক্ত হয়েছে!');
       await loadAllData();
-    } catch (err) {
-      showToast('ত্রুটি: ' + err.message);
-    }
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
   }
 
-  async function submitCategory(e) {
+  async function submitNewUser(e) {
     e.preventDefault();
     try {
-      showToast('ক্যাটাগরি যোগ হচ্ছে...');
-      await apiPost('add_category', {
-        type: document.getElementById('cat-type').value,
-        categoryName: document.getElementById('cat-name').value.trim(),
-        description: document.getElementById('cat-desc').value.trim()
+      showToast('নতুন ইউজার তৈরি হচ্ছে...');
+      const passwordHash = await sha256Hex(document.getElementById('new-password').value);
+      await apiPost('add_user', {
+        username: document.getElementById('new-username').value.trim(),
+        fullName: document.getElementById('new-fullname').value.trim(),
+        role: document.getElementById('new-role').value,
+        passwordHash: passwordHash
       });
       e.target.reset();
-      showToast('ক্যাটাগরি যুক্ত হয়েছে!');
+      showToast('নতুন ইউজার যুক্ত হয়েছে!');
       await loadAllData();
-    } catch (err) {
-      showToast('ত্রুটি: ' + err.message);
-    }
+    } catch (err) { showToast('ত্রুটি: ' + err.message); }
   }
 
-  // Init dates & restore saved login session
   const today = new Date().toISOString().slice(0, 10);
-  ['txn-date', 'batch-date', 'rep-date'].forEach(id => {
+  ['txn-date', 'crop-date', 'dairy-date', 'batch-date', 'rep-date'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = today;
   });
 
   (function restoreSession() {
-    const raw = localStorage.getItem('pf_session') || sessionStorage.getItem('pf_session');
+    const raw = localStorage.getItem('agro_user_session') || sessionStorage.getItem('agro_user_session');
     if (raw) {
       try {
         const saved = JSON.parse(raw);
-        if (saved.url && saved.token) {
-          STATE.user = saved.user || 'Self';
-          STATE.url = saved.url;
-          STATE.token = saved.token;
+        if (saved.username && saved.passwordHash) {
+          STATE.session = saved;
           enterApp();
-          return;
         }
       } catch (_) {}
     }
