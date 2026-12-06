@@ -83,12 +83,14 @@ function bindEventListeners() {
   document.getElementById("land-form").addEventListener("submit", submitLandForm);
   document.getElementById("user-form").addEventListener("submit", submitUserForm);
   document.getElementById("version-form").addEventListener("submit", submitVersionForm);
+  document.getElementById("investor-form").addEventListener("submit", submitInvestorForm);
 
   // Mark All Notifications Read
   document.getElementById("mark-all-read-btn").addEventListener("click", async () => {
     await callApi("markNotificationRead", { markAll: true });
     loadDashboardData();
   });
+
 }
 
 // ============================================================================
@@ -208,6 +210,40 @@ async function loadDashboardData() {
   } finally {
     toggleLoader(false);
   }
+}
+
+/**
+ * Adds a new Investor (Restricted to Admin)
+ */
+function handleAddInvestor(user, data) {
+  if (user.role !== "Admin") {
+    return buildJsonResponse({ status: "error", message: "Permission denied. Only Admin can add investors." });
+  }
+
+  const sheet = getSheet(CONFIG.SHEETS.INVESTORS);
+  const newId = generateNextId(sheet, "INV-", 1);
+  const nextRow = sheet.getLastRow() + 1;
+
+  // Dynamic formulas for Invested, Profit Share, Withdrawn, and Net Payable Balance
+  const investedFormula = `=SUMIFS(Transactions!$H$2:$H, Transactions!$I$2:$I, B${nextRow}, Transactions!$F$2:$F, "Capital/Asset")`;
+  const profitFormula = `=0`;
+  const withdrawnFormula = `=0`;
+  const balanceFormula = `=D${nextRow}+E${nextRow}-F${nextRow}`;
+
+  sheet.appendRow([
+    newId,
+    data.investorName,
+    data.assignedProjects || "",
+    investedFormula,
+    profitFormula,
+    withdrawnFormula,
+    balanceFormula,
+    "Active"
+  ]);
+
+  recordAuditLog(user.username, "ADD", "Investors", newId, `Added new investor: ${data.investorName} (Projects: ${data.assignedProjects || "None"})`);
+
+  return buildJsonResponse({ status: "success", message: "Investor added successfully.", id: newId });
 }
 
 // ============================================================================
@@ -632,6 +668,25 @@ async function submitVersionForm(e) {
     });
     if (res.status !== "success") throw new Error(res.message);
     closeModal("addVersionModal");
+    e.target.reset();
+    await loadDashboardData();
+  } catch (err) {
+    alert(err.message);
+  } finally {
+    toggleLoader(false);
+  }
+}
+
+async function submitInvestorForm(e) {
+  e.preventDefault();
+  toggleLoader(true);
+  try {
+    const res = await callApi("addInvestor", {
+      investorName: document.getElementById("inv-name").value.trim(),
+      assignedProjects: document.getElementById("inv-projects").value.trim()
+    });
+    if (res.status !== "success") throw new Error(res.message);
+    closeModal("addInvestorModal");
     e.target.reset();
     await loadDashboardData();
   } catch (err) {
