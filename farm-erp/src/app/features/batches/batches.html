@@ -1,0 +1,198 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0 fw-bold">ব্যাচভিত্তিক প্রজেক্ট (Poultry &amp; Crops)</h5>
+  <button type="button" class="btn btn-purple btn-sm" (click)="openAddModal()">
+    <i class="bi bi-plus-circle me-1"></i> নতুন ব্যাচ যোগ করুন
+  </button>
+</div>
+
+@if (errorMsg() && !showModal()) {
+  <div class="alert alert-danger py-2 small">{{ errorMsg() }}</div>
+}
+
+<div class="row g-3">
+  @for (p of projects(); track p.Project_ID) {
+    <div class="col-md-4">
+      <div class="card kpi-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-dark border border-secondary text-accent">
+            {{ p.Project_ID }} • {{ p.Module_Type }}
+          </span>
+          <div class="d-flex align-items-center gap-1">
+            <span class="badge bg-success">{{ p.Status || 'Running' }}</span>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-info py-0 px-2"
+              (click)="openEditModal(p)"
+              title="Edit"
+            >
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-danger py-0 px-2"
+              [disabled]="deletingId() === p.Project_ID"
+              (click)="onDelete(p)"
+              title="Delete"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+        <h6 class="fw-bold mb-1">{{ p.Project_Name }}</h6>
+        <p class="small text-secondary mb-2">
+          শুরু: {{ p.Start_Date }} | ইনভেস্টর: {{ p.Assigned_Investor }}
+        </p>
+        <div class="d-flex justify-content-between small border-top border-secondary pt-2 mt-auto">
+          <span class="text-success">আয়: ৳{{ (Number(p.Total_Income) || 0).toLocaleString() }}</span>
+          <span class="text-danger">ব্যয়: ৳{{ (Number(p.Total_Expense) || 0).toLocaleString() }}</span>
+          <span class="text-accent fw-bold">
+            লাভ: ৳{{ (Number(p.Net_Profit_Loss) || 0).toLocaleString() }}
+          </span>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="col-12 text-secondary small">কোনো ব্যাচ পাওয়া যায়নি।</div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.7);">
+    <div class="modal-dialog">
+      <form class="modal-content bg-dark border-secondary" (ngSubmit)="onSubmit()">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title">{{ isEditMode() ? 'ব্যাচ এডিট করুন' : 'নতুন ব্যাচ তৈরি করুন' }}</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          @if (errorMsg()) {
+            <div class="alert alert-danger py-2 small">{{ errorMsg() }}</div>
+          }
+          <div class="mb-2">
+            <label class="form-label small">ব্যাচের নাম</label>
+            <input
+              type="text"
+              class="form-control custom-input"
+              [ngModel]="projectName()"
+              (ngModelChange)="projectName.set($event)"
+              name="batchName"
+              required
+            />
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">ধরন</label>
+              <select
+                class="form-select custom-input"
+                [ngModel]="moduleType()"
+                (ngModelChange)="moduleType.set($event)"
+                name="batchType"
+              >
+                <option value="Poultry">Poultry</option>
+                <option value="Crops/Field">Crops/Field</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">স্ট্যাটাস</label>
+              <select
+                class="form-select custom-input"
+                [ngModel]="status()"
+                (ngModelChange)="status.set($event)"
+                name="batchStatus"
+              >
+                <option value="Running">Running</option>
+                <option value="Completed">Completed</option>
+                <option value="Paused">Paused</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">শুরুর তারিখ</label>
+              <input
+                type="date"
+                class="form-control custom-input"
+                [ngModel]="startDate()"
+                (ngModelChange)="startDate.set($event)"
+                name="batchDate"
+                required
+              />
+            </div>
+            <div class="col-6">
+              <label class="form-label small">সংখ্যা / জমির পরিমাণ</label>
+              <input
+                type="text"
+                class="form-control custom-input"
+                [ngModel]="initialCountOrArea()"
+                (ngModelChange)="initialCountOrArea.set($event)"
+                name="batchCount"
+                required
+              />
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">দায়িত্বপ্রাপ্ত ইনভেস্টর</label>
+            <select
+              class="form-select custom-input"
+              [ngModel]="assignedInvestor()"
+              (ngModelChange)="assignedInvestor.set($event)"
+              name="batchInvestor"
+              required
+            >
+              <option value="">ইনভেস্টর নির্বাচন করুন</option>
+              @for (inv of investors(); track inv.Investor_Name) {
+                <option [value]="inv.Investor_Name">{{ inv.Investor_Name }}</option>
+              }
+              <option value="Self">Self</option>
+            </select>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">নোট (ঐচ্ছিক)</label>
+            <input
+              type="text"
+              class="form-control custom-input"
+              [ngModel]="notes()"
+              (ngModelChange)="notes.set($event)"
+              name="batchNotes"
+            />
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="submit" class="btn btn-purple w-100" [disabled]="isSaving()">
+            {{ isSaving() ? 'সেভ হচ্ছে...' : (isEditMode() ? 'আপডেট করুন' : 'ব্যাচ চালু করুন') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (showRefModal()) {
+  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.75);">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark border-danger">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-danger">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ refModalTitle() }}
+          </h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeRefModal()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="small mb-2">{{ refModalMessage() }}</p>
+          @if (refModalItems().length > 0) {
+            <ul class="list-group list-group-flush small">
+              @for (ref of refModalItems(); track ref) {
+                <li class="list-group-item bg-transparent text-warning border-secondary px-0">
+                  • {{ ref }}
+                </li>
+              }
+            </ul>
+          }
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-purple w-100" (click)="closeRefModal()">ঠিক আছে</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

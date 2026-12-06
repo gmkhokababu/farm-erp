@@ -1,0 +1,200 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h5 class="mb-0 fw-bold">দৈনিক আয়-ব্যয় ও রসিদ</h5>
+  <button type="button" class="btn btn-purple btn-sm" (click)="openModal()">
+    <i class="bi bi-plus-circle me-1"></i> নতুন লেনদেন যোগ করুন
+  </button>
+</div>
+
+<div class="table-responsive custom-table-wrap">
+  <table class="table table-dark table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>তারিখ</th>
+        <th>প্রজেক্ট / আইডি</th>
+        <th>মডিউল</th>
+        <th>ধরন</th>
+        <th>খাত</th>
+        <th>টাকা (৳)</th>
+        <th>ইনভেস্টর / পরিশোধকারী</th>
+        <th>ছবি</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (t of transactions(); track $index) {
+        <tr>
+          <td>{{ t.Date }}</td>
+          <td><span class="badge bg-dark border border-secondary">{{ t.Project_Or_Asset_ID }}</span></td>
+          <td>{{ t.Module }}</td>
+          <td>
+            <span
+              class="badge"
+              [class.bg-success]="t.Type === 'Income'"
+              [class.bg-danger]="t.Type === 'Expense'"
+              [class.bg-info]="t.Type !== 'Income' && t.Type !== 'Expense'"
+              [class.text-dark]="t.Type !== 'Income' && t.Type !== 'Expense'"
+            >
+              {{ t.Type }}
+            </span>
+          </td>
+          <td>{{ t.Category }}</td>
+          <td class="fw-bold">৳ {{ (Number(t.Amount) || 0).toLocaleString() }}</td>
+          <td>{{ t.Investor_Or_Paid_By }}</td>
+          <td>
+            @if (t.Image_URL) {
+              <a [href]="t.Image_URL" target="_blank" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-image"></i>
+              </a>
+            } @else {
+              <span class="text-secondary small">—</span>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="8" class="text-center text-secondary py-3">কোনো লেনদেন পাওয়া যায়নি</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (showModal()) {
+  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.7);">
+    <div class="modal-dialog">
+      <form class="modal-content bg-dark border-secondary" (ngSubmit)="onSubmit()">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title">নতুন লেনদেন যোগ করুন</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          @if (errorMsg()) {
+            <div class="alert alert-danger py-2 small">{{ errorMsg() }}</div>
+          }
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small">তারিখ</label>
+              <input
+                type="date"
+                class="form-control custom-input"
+                [ngModel]="date()"
+                (ngModelChange)="date.set($event)"
+                name="txnDate"
+                required
+              />
+            </div>
+            <div class="col-6">
+              <label class="form-label small">মডিউল</label>
+              <select
+                class="form-select custom-input"
+                [ngModel]="module()"
+                (ngModelChange)="module.set($event)"
+                name="txnModule"
+              >
+                <option value="Poultry">Poultry (পোল্ট্রি)</option>
+                <option value="Dairy/Cow">Dairy/Cow (গরুর খামার)</option>
+                <option value="Crops/Field">Crops/Field (জমি/ফসল)</option>
+                <option value="General">General (সাধারণ)</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small">প্রজেক্ট / গরু / জমির ID</label>
+              <select
+                class="form-select custom-input"
+                [ngModel]="projectOrAssetId()"
+                (ngModelChange)="projectOrAssetId.set($event)"
+                name="txnProjId"
+              >
+                <option value="GEN-001">GEN-001 (সাধারণ খামার খরচ)</option>
+                @for (p of projects(); track p.Project_ID) {
+                  <option [value]="p.Project_ID">{{ p.Project_ID }} — {{ p.Project_Name }}</option>
+                }
+                @for (c of cattle(); track c.Cattle_ID) {
+                  <option [value]="c.Cattle_ID">{{ c.Cattle_ID }} — {{ c.Tag_Or_Name }} (Cow)</option>
+                }
+                @for (l of land(); track l.Field_ID) {
+                  <option [value]="l.Field_ID">{{ l.Field_ID }} — {{ l.Field_Name }} (Land)</option>
+                }
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">ধরন (Type)</label>
+              <select
+                class="form-select custom-input"
+                [ngModel]="type()"
+                (ngModelChange)="type.set($event)"
+                name="txnType"
+              >
+                <option value="Expense">Expense (ব্যয়)</option>
+                <option value="Income">Income (আয়)</option>
+                <option value="Capital/Asset">Capital/Asset (মূলধন)</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label small">টাকার পরিমাণ (৳)</label>
+              <input
+                type="number"
+                class="form-control custom-input"
+                [ngModel]="amount()"
+                (ngModelChange)="amount.set($event)"
+                name="txnAmount"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label small">খাত (Category)</label>
+              <select
+                class="form-select custom-input"
+                [ngModel]="category()"
+                (ngModelChange)="category.set($event)"
+                name="txnCategory"
+              >
+                @for (cat of categoryOptions(); track cat) {
+                  <option [value]="cat">{{ cat }}</option>
+                }
+                @if (categoryOptions().length === 0) {
+                  <option value="General">General</option>
+                }
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label small">ইনভেস্টর / পরিশোধকারী</label>
+              <input
+                type="text"
+                class="form-control custom-input"
+                [ngModel]="investorOrPaidBy()"
+                (ngModelChange)="investorOrPaidBy.set($event)"
+                name="txnInvestor"
+                placeholder="যেমন: Self / Father / Farm Cash"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label small">রসিদ বা ছবি সংযুক্ত করুন (ঐচ্ছিক)</label>
+              <input
+                type="file"
+                accept="image/*"
+                class="form-control custom-input"
+                (change)="onFileSelected($event)"
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label small">নোট / বিবরণ</label>
+              <input
+                type="text"
+                class="form-control custom-input"
+                [ngModel]="note()"
+                (ngModelChange)="note.set($event)"
+                name="txnNote"
+              />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="submit" class="btn btn-purple w-100" [disabled]="isSaving()">
+            {{ isSaving() ? 'সেভ হচ্ছে...' : 'সেভ করুন' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

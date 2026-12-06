@@ -1,0 +1,134 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h5 class="mb-0 fw-bold">গরুর খামার ও মাসিক হিসাব (Dairy)</h5>
+  <div class="d-flex flex-wrap gap-2">
+    <input
+      type="month"
+      class="form-control form-control-sm custom-input"
+      style="width: auto;"
+      [ngModel]="selectedMonth()"
+      (ngModelChange)="selectedMonth.set($event)"
+    />
+    <button type="button" class="btn btn-purple btn-sm" (click)="openModal()">
+      <i class="bi bi-plus-circle me-1"></i> নতুন গরু যোগ করুন
+    </button>
+  </div>
+</div>
+
+<div class="row g-3">
+  @for (item of cattleSummaries(); track item.cattle.Cattle_ID) {
+    <div class="col-md-4">
+      <div class="card kpi-card p-3 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge bg-dark border border-secondary text-accent">{{ item.cattle.Cattle_ID }}</span>
+          <span class="badge bg-success">{{ item.cattle.Status }}</span>
+        </div>
+        <h6 class="fw-bold mb-1">
+          {{ item.cattle.Tag_Or_Name }}
+          @if (item.cattle.Breed) {
+            <span class="small text-secondary fw-normal">({{ item.cattle.Breed }})</span>
+          }
+        </h6>
+        <p class="small text-secondary mb-2">
+          ক্রয় মূল্য: ৳{{ (Number(item.cattle.Purchase_Price) || 0).toLocaleString() }} | ইনভেস্টর: {{ item.cattle.Funded_By_Investor }}
+        </p>
+        <div class="d-flex justify-content-between small border-top border-secondary pt-2 mt-auto">
+          <span class="text-success">মাসিক আয়: ৳{{ item.income.toLocaleString() }}</span>
+          <span class="text-danger">ব্যয়: ৳{{ item.expense.toLocaleString() }}</span>
+          <span class="text-accent fw-bold">লাভ: ৳{{ item.profit.toLocaleString() }}</span>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="col-12 text-secondary small">কোনো গরুর তথ্য পাওয়া যায়নি।</div>
+  }
+</div>
+
+@if (showModal()) {
+  <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.7);">
+    <div class="modal-dialog">
+      <form class="modal-content bg-dark border-secondary" (ngSubmit)="onSubmit()">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title">নতুন গরু যুক্ত করুন</h5>
+          <button type="button" class="btn-close btn-close-white" (click)="closeModal()"></button>
+        </div>
+        <div class="modal-body">
+          @if (errorMsg()) {
+            <div class="alert alert-danger py-2 small">{{ errorMsg() }}</div>
+          }
+          <div class="mb-2">
+            <label class="form-label small">ট্যাগ বা নাম</label>
+            <input
+              type="text"
+              class="form-control custom-input"
+              [ngModel]="tagOrName()"
+              (ngModelChange)="tagOrName.set($event)"
+              name="cattleTag"
+              placeholder="যেমন: Cow-01 বা রাণী"
+              required
+            />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">জাত (Breed)</label>
+            <input
+              type="text"
+              class="form-control custom-input"
+              [ngModel]="breed()"
+              (ngModelChange)="breed.set($event)"
+              name="cattleBreed"
+              placeholder="যেমন: শাহীওয়াল / ফ্রিজিয়ান"
+            />
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              <label class="form-label small">ক্রয়ের তারিখ</label>
+              <input
+                type="date"
+                class="form-control custom-input"
+                [ngModel]="purchaseDate()"
+                (ngModelChange)="purchaseDate.set($event)"
+                name="cattleDate"
+                required
+              />
+            </div>
+            <div class="col-6">
+              <label class="form-label small">ক্রয় মূল্য (৳)</label>
+              <input
+                type="number"
+                class="form-control custom-input"
+                [ngModel]="purchasePrice()"
+                (ngModelChange)="purchasePrice.set($event)"
+                name="cattlePrice"
+                required
+              />
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">ইনভেস্টর / অর্থায়নকারী</label>
+            <input
+              type="text"
+              class="form-control custom-input"
+              [ngModel]="fundedByInvestor()"
+              (ngModelChange)="fundedByInvestor.set($event)"
+              name="cattleInvestor"
+              required
+            />
+          </div>
+          <div class="mb-2">
+            <label class="form-label small">ছবি (ঐচ্ছিক)</label>
+            <input
+              type="file"
+              accept="image/*"
+              class="form-control custom-input"
+              (change)="onFileSelected($event)"
+            />
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="submit" class="btn btn-purple w-100" [disabled]="isSaving()">
+            {{ isSaving() ? 'সেভ হচ্ছে...' : 'সেভ করুন' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

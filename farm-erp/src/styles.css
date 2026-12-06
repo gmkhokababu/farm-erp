@@ -1,0 +1,118 @@
+:root {
+  --bg-main: #0b0e14;
+  --bg-card: #131823;
+  --bg-input: #1a202e;
+  --border-subtle: #262f42;
+  --accent-purple: #9333ea;
+  --accent-purple-hover: #7e22ce;
+  --accent-cyan: #22d3ee;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: #e2e8f0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.text-accent {
+  color: var(--accent-cyan) !important;
+}
+
+.kpi-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: transform 0.15s ease;
+}
+
+.kpi-card:not(:has(.modal)):hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-purple);
+}
+
+.kpi-card:hover {
+  
+  border-color: var(--accent-purple);
+}
+
+.custom-input {
+  background-color: var(--bg-input) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: #f8fafc !important;
+}
+
+.custom-input:focus {
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.15) !important;
+}
+
+.btn-purple {
+  background-color: var(--accent-purple);
+  border-color: var(--accent-purple);
+  color: #ffffff;
+}
+
+.btn-purple:hover {
+  background-color: var(--accent-purple-hover);
+  border-color: var(--accent-purple-hover);
+  color: #ffffff;
+}
+
+.nav-pills .nav-link {
+  color: #94a3b8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--accent-purple);
+  border-color: var(--accent-purple);
+  color: #ffffff;
+}
+
+.custom-table-wrap {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table-dark {
+  --bs-table-bg: var(--bg-card);
+  --bs-table-border-color: var(--border-subtle);
+}
+
+.modal {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 3000 !important;
+  overflow-y: auto !important;
+  transform: none !important;
+  will-change: auto !important;
+}
+
+.modal-dialog {
+  transform: none !important;
+  margin: 1.75rem auto !important;
+}
+
+.modal .kpi-card,
+.modal .kpi-card:hover {
+  transform: none !important;
+  border-color: var(--border-subtle) !important;
+}
+
+.modal-content,
+.modal-header,
+.modal-body,
+.modal-footer,
+.modal .form-label {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+}

@@ -1,0 +1,26 @@
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="small text-secondary">মোট আয় (Total Income)</div>
+      <h4 class="fw-bold text-success mt-1 mb-0">৳ {{ totalIncome().toLocaleString() }}</h4>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="small text-secondary">মোট ব্যয় (Total Expense)</div>
+      <h4 class="fw-bold text-danger mt-1 mb-0">৳ {{ totalExpense().toLocaleString() }}</h4>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="small text-secondary">নিট লাভ / ক্ষতি (Net P&amp;L)</div>
+      <h4 class="fw-bold text-accent mt-1 mb-0">৳ {{ netProfitLoss().toLocaleString() }}</h4>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card kpi-card p-3">
+      <div class="small text-secondary">মূলধন ও সম্পদ (Capital/Assets)</div>
+      <h4 class="fw-bold text-info mt-1 mb-0">৳ {{ totalCapital().toLocaleString() }}</h4>
+    </div>
+  </div>
+</div>

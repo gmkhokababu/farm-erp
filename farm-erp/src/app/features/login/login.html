@@ -1,0 +1,49 @@
+<!-- Username + Password login card -->
+<div class="container d-flex align-items-center justify-content-center min-vh-100">
+  <div class="kpi-card p-4 w-100" style="max-width: 420px;">
+    <div class="text-center mb-4">
+      <i class="bi bi-shield-lock fs-2 text-accent"></i>
+      <h4 class="mt-2 mb-1">Farm ERP Login</h4>
+      <p class="small text-secondary mb-0">Sign in with username and password</p>
+    </div>
+
+    @if (errorMsg()) {
+      <div class="alert alert-danger py-2 small">{{ errorMsg() }}</div>
+    }
+
+    <form (ngSubmit)="onLogin()">
+      <div class="mb-3">
+        <label class="form-label small">Username</label>
+        <input
+          type="text"
+          class="form-control custom-input"
+          [ngModel]="username()"
+          (ngModelChange)="username.set($event)"
+          name="username"
+          placeholder="Enter username"
+          [disabled]="isSubmitting()"
+          required
+        />
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label small">Password</label>
+        <input
+          type="password"
+          class="form-control custom-input"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          name="password"
+          placeholder="••••••••"
+          [disabled]="isSubmitting()"
+          required
+        />
+      </div>
+
+      <button type="submit" class="btn btn-purple w-100 py-2" [disabled]="isSubmitting()">
+        <i class="bi bi-box-arrow-in-right me-1"></i>
+        {{ isSubmitting() ? 'Logging in...' : 'Login' }}
+      </button>
+    </form>
+  </div>
+</div>
