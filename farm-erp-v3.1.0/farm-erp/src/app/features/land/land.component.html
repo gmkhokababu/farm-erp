@@ -1,0 +1,137 @@
+<div class="page-head">
+  <div>
+    <h2>Land &amp; Leases</h2>
+    <div class="sub">{{ stats().count }} plot(s) · {{ stats().area | number: '1.0-2' }} decimal</div>
+  </div>
+  @if (auth.isManager()) {
+    <button class="btn btn-purple" (click)="openAdd()"><i class="bi bi-plus-lg me-1"></i>Add land</button>
+  }
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Plots</div><div class="kpi-value">{{ stats().count }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Total area (dec.)</div><div class="kpi-value text-accent-cyan">{{ stats().area | number: '1.0-2' }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Overdue</div><div class="kpi-value text-loss">{{ stats().overdue }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Due soon (15d)</div><div class="kpi-value" style="color:#fbbf24">{{ stats().soon }}</div></div></div>
+</div>
+
+<div class="surface">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>ID</th><th>Field</th><th class="num">Area</th><th>Ownership</th><th class="num">Capital / Rent</th><th>Funded by</th><th>Cycle</th><th>Contract start</th><th>Next payment</th><th>Alert</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (l of erp.land(); track l.Field_ID) {
+          <tr>
+            <td class="fw-semibold small">{{ l.Field_ID }}</td>
+            <td>{{ l.Field_Name }}@if (l.Notes) { <div class="small text-secondary">{{ l.Notes }}</div> }</td>
+            <td class="num">{{ l.Area_Decimal | number: '1.0-2' }}</td>
+            <td><span class="badge-soft" [ngClass]="l.Ownership_Type === 'Purchased' ? 'purple' : l.Ownership_Type === 'Mortgaged' ? 'amber' : 'cyan'">{{ l.Ownership_Type }}</span></td>
+            <td class="num">{{ l.Capital_Or_Rent_Amount | number: '1.0-0' }}</td>
+            <td class="small">{{ l.Funded_By_Investor || '—' }}</td>
+            <td class="small">{{ l.Rent_Cycle }}</td>
+            <td class="small text-nowrap">{{ l.Contract_Start_Date || '—' }}</td>
+            <td class="small text-nowrap">{{ l.Next_Payment_Date || '—' }}</td>
+            <td><span class="badge-soft" [ngClass]="alertClass(l.Payment_Alert_Status)">{{ l.Payment_Alert_Status }}</span></td>
+            <td><span class="badge-soft" [ngClass]="l.Status === 'Active' ? 'green' : 'gray'">{{ l.Status }}</span></td>
+            <td class="text-nowrap text-end">
+              @if (canRenew(l)) {
+                <button class="btn btn-sm btn-outline-cyan me-1" title="Renew lease" (click)="openRenew(l)"><i class="bi bi-arrow-repeat"></i> Renew</button>
+              }
+              @if (auth.isManager()) {
+                <button class="btn btn-icon btn-sm btn-outline-secondary" title="Edit" (click)="openEdit(l)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-icon btn-sm btn-outline-danger ms-1" title="Delete" (click)="toDelete.set(l)"><i class="bi bi-trash"></i></button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="12"><div class="empty-state"><i class="bi bi-geo-alt"></i>No land records</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showForm()) {
+  <app-modal [title]="form.Field_ID ? 'Edit ' + form.Field_ID : 'Add land / field'" icon="geo-alt" size="lg" (closed)="showForm.set(false)">
+    <form id="landForm" (ngSubmit)="save()">
+      @if (formError()) { <div class="alert alert-danger py-2 small">{{ formError() }}</div> }
+      <div class="row g-3">
+        <div class="col-md-8"><label class="form-label">Field name *</label><input class="form-control" name="fn" [(ngModel)]="form.Field_Name" required /></div>
+        <div class="col-md-4"><label class="form-label">Area (decimal)</label><input type="number" min="0" step="0.01" class="form-control" name="ar" [(ngModel)]="form.Area_Decimal" /></div>
+        <div class="col-md-4">
+          <label class="form-label">Ownership *</label>
+          <select class="form-select" name="ow" [(ngModel)]="form.Ownership_Type" (ngModelChange)="onOwnershipChange()">
+            <option>Purchased</option><option>Mortgaged</option><option>Leased/Rented</option>
+          </select>
+        </div>
+        <div class="col-md-4"><label class="form-label">{{ amountLabel }}</label><input type="number" min="0" class="form-control" name="am" [(ngModel)]="form.Capital_Or_Rent_Amount" /></div>
+        <div class="col-md-4">
+          <label class="form-label">Funded by investor</label>
+          <select class="form-select" name="fi" [(ngModel)]="form.Funded_By_Investor">
+            <option value="">— Company —</option>
+            @for (i of erp.investors(); track i.Investor_Name) { <option [value]="i.Investor_Name">{{ i.Investor_Name }}</option> }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Rent cycle</label>
+          <select class="form-select" name="rc" [(ngModel)]="form.Rent_Cycle" [disabled]="form.Ownership_Type === 'Purchased'">
+            <option>Seasonal</option><option>Yearly</option><option>N/A</option>
+          </select>
+        </div>
+        <div class="col-md-3"><label class="form-label">Contract start</label><input type="date" class="form-control" name="cs" [(ngModel)]="form.Contract_Start_Date" /></div>
+        <div class="col-md-3">
+          <label class="form-label">Next payment date</label>
+          <input type="date" class="form-control" name="np" [(ngModel)]="form.Next_Payment_Date" [disabled]="form.Rent_Cycle === 'N/A'" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" name="st" [(ngModel)]="form.Status"><option>Active</option><option>Closed</option></select>
+        </div>
+        <div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" rows="2" name="no" [(ngModel)]="form.Notes"></textarea></div>
+        @if (!form.Field_ID) {
+          <div class="col-12 small text-secondary"><i class="bi bi-info-circle me-1"></i>An amount above zero automatically creates a ledger entry (rent expense or capital/asset).</div>
+        }
+      </div>
+    </form>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary" (click)="showForm.set(false)">Cancel</button>
+      <button type="submit" form="landForm" class="btn btn-purple" [disabled]="erp.saving()">
+        @if (erp.saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }Save
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (renewing(); as l) {
+  <app-modal [title]="'Renew lease · ' + l.Field_Name" icon="arrow-repeat" size="sm" (closed)="renewing.set(null)">
+    @if (renewError()) { <div class="alert alert-danger py-2 small">{{ renewError() }}</div> }
+    <p class="small text-secondary">
+      {{ l.Rent_Cycle }} cycle. Next payment moves from <strong class="text-body">{{ l.Next_Payment_Date || '—' }}</strong>
+      to <strong class="text-accent-cyan">{{ nextDuePreview(l) }}</strong> and a rent expense is logged.
+    </p>
+    <div class="mb-3"><label class="form-label">Rent paid</label><input type="number" min="0" class="form-control" name="ra" [(ngModel)]="renew.Amount" /></div>
+    <div class="mb-3"><label class="form-label">Payment date</label><input type="date" class="form-control" name="rd" [(ngModel)]="renew.Date" /></div>
+    <div class="mb-1">
+      <label class="form-label">Paid by</label>
+      <select class="form-select" name="rp" [(ngModel)]="renew.Investor_Or_Paid_By">
+        <option value="Company">Company</option>
+        @for (i of erp.investors(); track i.Investor_Name) { <option [value]="i.Investor_Name">{{ i.Investor_Name }}</option> }
+      </select>
+    </div>
+    <div modal-footer>
+      <button class="btn btn-outline-secondary" (click)="renewing.set(null)">Cancel</button>
+      <button class="btn btn-cyan" [disabled]="erp.saving()" (click)="doRenew()">
+        @if (erp.saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }Renew
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (toDelete(); as l) {
+  <app-confirm-modal title="Delete land" [message]="'Delete ' + l.Field_ID + ' · ' + l.Field_Name + '? This cannot be undone.'" [busy]="erp.saving()" (confirmed)="doDelete()" (cancelled)="toDelete.set(null)" />
+}
+@if (blocked(); as b) {
+  <app-ref-blocked-modal [subject]="b.subject" [references]="b.refs" (closed)="blocked.set(null)" />
+}

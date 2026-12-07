@@ -1,0 +1,143 @@
+<!-- KPI cards: shown only on the Overview tab -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl-3">
+    <div class="surface surface-pad card-hover h-100">
+      <div class="kpi-label"><i class="bi bi-arrow-down-circle text-success me-1"></i>Total Income</div>
+      <div class="kpi-value text-profit">{{ erp.kpis().income | number: '1.0-0' }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="surface surface-pad card-hover h-100">
+      <div class="kpi-label"><i class="bi bi-arrow-up-circle text-danger me-1"></i>Total Expense</div>
+      <div class="kpi-value text-loss">{{ erp.kpis().expense | number: '1.0-0' }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="surface surface-pad card-hover h-100">
+      <div class="kpi-label"><i class="bi bi-graph-up-arrow text-info me-1"></i>Net P&amp;L</div>
+      <div class="kpi-value" [ngClass]="erp.kpis().net >= 0 ? 'text-accent-cyan' : 'text-loss'">{{ erp.kpis().net | number: '1.0-0' }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-xl-3">
+    <div class="surface surface-pad card-hover h-100">
+      <div class="kpi-label"><i class="bi bi-bank text-accent-purple me-1"></i>Capital / Assets</div>
+      <div class="kpi-value text-accent-purple">{{ erp.kpis().capital | number: '1.0-0' }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-7">
+    <div class="surface surface-pad h-100">
+      <h6 class="fw-bold mb-3">Income vs Expense · last 6 months</h6>
+      <div class="d-flex gap-3 small text-secondary mb-2">
+        <span><span class="badge-soft green">&nbsp;</span> Income</span><span><span class="badge-soft red">&nbsp;</span> Expense</span>
+      </div>
+      <div class="d-flex align-items-end gap-2" style="height:190px">
+        @for (m of months(); track m.key) {
+          <div class="flex-fill d-flex flex-column align-items-center h-100 justify-content-end" [title]="m.key + ' · In ' + (m.inc | number: '1.0-0') + ' / Out ' + (m.exp | number: '1.0-0')">
+            <div class="d-flex align-items-end gap-1 w-100 justify-content-center" style="height:100%">
+              <div style="width:38%;min-height:2px;background:#22c55e;border-radius:4px 4px 0 0" [style.height.%]="m.incPct"></div>
+              <div style="width:38%;min-height:2px;background:#ef4444;border-radius:4px 4px 0 0" [style.height.%]="m.expPct"></div>
+            </div>
+            <div class="text-secondary mt-1" style="font-size:.7rem">{{ m.key.slice(2) }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="surface surface-pad h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">Lease payment alerts</h6>
+        <a routerLink="/land" class="small">Open land</a>
+      </div>
+      @for (l of upcomingLeases(); track l.Field_ID) {
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <div class="fw-semibold">{{ l.Field_Name }}</div>
+            <div class="small text-secondary">{{ l.Field_ID }} · due {{ l.Next_Payment_Date }}</div>
+          </div>
+          <span class="badge-soft" [ngClass]="l.Payment_Alert_Status === 'OVERDUE' ? 'red' : 'amber'">{{ l.Payment_Alert_Status }}</span>
+        </div>
+      } @empty {
+        <div class="empty-state py-4"><i class="bi bi-check2-circle"></i>No payments due soon</div>
+      }
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-7">
+    <div class="surface surface-pad h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">Recent transactions</h6>
+        <a routerLink="/transactions" class="small">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover table-sm">
+          <thead><tr><th>Date</th><th>Asset</th><th>Category</th><th class="num">Amount</th></tr></thead>
+          <tbody>
+            @for (t of recent(); track t.Txn_ID) {
+              <tr>
+                <td class="small">{{ t.Date }}</td>
+                <td class="small">{{ erp.assetLabel(t.Project_Or_Asset_ID) }}</td>
+                <td class="small">{{ t.Category }}</td>
+                <td class="num" [ngClass]="t.Type === 'Income' ? 'text-profit' : t.Type === 'Expense' ? 'text-loss' : 'text-accent-purple'">
+                  {{ t.Type === 'Income' ? '+' : t.Type === 'Expense' ? '−' : '' }}{{ t.Amount | number: '1.0-0' }}
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="4" class="text-center text-secondary py-4">No transactions yet</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-5">
+    <div class="surface surface-pad h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">Top batches by profit</h6>
+        <a routerLink="/batches" class="small">View all</a>
+      </div>
+      @for (p of projectsPnl(); track p.Project_ID) {
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <div class="fw-semibold">{{ p.Project_Name }}</div>
+            <div class="small text-secondary">{{ p.Project_ID }} · {{ p.Module_Type }}</div>
+          </div>
+          <div class="num fw-bold" [ngClass]="p.Net_Profit_Loss >= 0 ? 'text-profit' : 'text-loss'">{{ p.Net_Profit_Loss | number: '1.0-0' }}</div>
+        </div>
+      } @empty {
+        <div class="empty-state py-4"><i class="bi bi-egg"></i>No batches yet</div>
+      }
+    </div>
+  </div>
+
+  @if (auth.isAdmin()) {
+    <div class="col-12">
+      <div class="surface surface-pad">
+        <h6 class="fw-bold mb-2">Recent activity</h6>
+        <div class="table-responsive">
+          <table class="table table-sm table-hover">
+            <thead><tr><th>When</th><th>User</th><th>Action</th><th>Module</th><th>Summary</th></tr></thead>
+            <tbody>
+              @for (a of erp.activity().slice(0, 10); track a.Log_ID) {
+                <tr>
+                  <td class="small text-nowrap">{{ a.Timestamp }}</td>
+                  <td class="small">{{ a.Actor_User }}</td>
+                  <td><span class="badge-soft" [ngClass]="a.Action_Type === 'ADD' ? 'green' : a.Action_Type === 'EDIT' ? 'cyan' : 'red'">{{ a.Action_Type }}</span></td>
+                  <td class="small">{{ a.Target_Module }}</td>
+                  <td class="small">{{ a.Summary }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="5" class="text-center text-secondary py-3">No activity yet</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+</div>

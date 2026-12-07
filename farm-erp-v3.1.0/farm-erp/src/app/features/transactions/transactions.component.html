@@ -1,0 +1,250 @@
+<div class="page-head">
+  <div>
+    <h2>Transactions</h2>
+    <div class="sub">{{ filtered().length }} of {{ erp.transactions().length }} entries</div>
+  </div>
+  @if (auth.canWriteTransactions()) {
+    <button class="btn btn-purple" (click)="openAdd()"><i class="bi bi-plus-lg me-1"></i>Add transaction</button>
+  }
+</div>
+
+<!-- Filters -->
+<div class="surface surface-pad mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4 col-xl-3">
+      <label class="form-label">Search</label>
+      <input class="form-control form-control-sm" placeholder="ID, category, note…" [value]="search()" (input)="search.set($any($event.target).value)" />
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <label class="form-label">Module</label>
+      <select class="form-select form-select-sm" [value]="fModule()" (change)="fModule.set($any($event.target).value)">
+        <option value="">All</option>
+        @for (m of modules; track m) { <option [value]="m">{{ m }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <label class="form-label">Type</label>
+      <select class="form-select form-select-sm" [value]="fType()" (change)="fType.set($any($event.target).value)">
+        <option value="">All</option>
+        @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <label class="form-label">Project / Asset</label>
+      <select class="form-select form-select-sm" [value]="fAsset()" (change)="fAsset.set($any($event.target).value)">
+        <option value="">All</option>
+        <option value="GENERAL">General / Overhead</option>
+        @for (a of erp.assets(); track a.id) { <option [value]="a.id">{{ a.label }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <label class="form-label">Month</label>
+      <select class="form-select form-select-sm" [value]="fMonth()" (change)="fMonth.set($any($event.target).value)">
+        <option value="">All</option>
+        @for (m of months(); track m) { <option [value]="m">{{ m }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-3">
+      <label class="form-label">Investor / Paid by</label>
+      <select class="form-select form-select-sm" [value]="fInvestor()" (change)="fInvestor.set($any($event.target).value)">
+        <option value="">All</option>
+        <option value="Company">Company</option>
+        @for (i of erp.investors(); track i.Investor_Name) { <option [value]="i.Investor_Name">{{ i.Investor_Name }}</option> }
+      </select>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+      <label class="form-label">Settlement</label>
+      <select class="form-select form-select-sm" [value]="fSettle()" (change)="fSettle.set($any($event.target).value)">
+        <option value="">All</option><option>Settled</option><option>Pending</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-4 col-xl-2">
+      <button class="btn btn-sm btn-outline-secondary w-100" (click)="clearFilters()"><i class="bi bi-x-circle me-1"></i>Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ledger -->
+<div class="surface">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th>ID</th><th>Date</th><th>Project / Asset</th><th>Module</th><th>Type</th><th>Category</th>
+          <th class="num">Amount</th><th>Paid by</th><th>Status</th><th>Receipt</th><th>Note</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (t of filtered(); track t.Txn_ID) {
+          <tr>
+            <td class="small fw-semibold">{{ t.Txn_ID }}</td>
+            <td class="small text-nowrap">{{ t.Date }}</td>
+            <td class="small">{{ erp.assetLabel(t.Project_Or_Asset_ID) }}</td>
+            <td class="small">{{ t.Module }}</td>
+            <td>
+              <span class="badge-soft" [ngClass]="t.Type === 'Income' ? 'green' : t.Type === 'Expense' ? 'red' : 'purple'">{{ t.Type }}</span>
+            </td>
+            <td class="small">{{ t.Category }}</td>
+            <td class="num fw-semibold" [ngClass]="t.Type === 'Income' ? 'text-profit' : t.Type === 'Expense' ? 'text-loss' : 'text-accent-purple'">{{ t.Amount | number: '1.0-2' }}</td>
+            <td class="small">{{ t.Investor_Or_Paid_By }}</td>
+            <td><span class="badge-soft" [ngClass]="t.Settlement_Status === 'Settled' ? 'cyan' : 'amber'">{{ t.Settlement_Status }}</span></td>
+            <td>
+              @if (t.Image_URL) {
+                <a [href]="t.Image_URL" target="_blank" rel="noopener" class="btn btn-sm btn-outline-cyan py-0"><i class="bi bi-image"></i> View</a>
+              } @else { <span class="text-secondary">—</span> }
+            </td>
+            <td class="small text-secondary" style="max-width:200px">{{ t.Note }}</td>
+            <td class="text-nowrap text-end">
+              @if (canEdit(t)) {
+                <button class="btn btn-icon btn-sm btn-outline-secondary" title="Edit" (click)="openEdit(t)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-icon btn-sm btn-outline-danger ms-1" title="Delete" (click)="toDelete.set(t)"><i class="bi bi-trash"></i></button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="12"><div class="empty-state"><i class="bi bi-receipt"></i>No transactions match your filters</div></td></tr>
+        }
+      </tbody>
+      @if (filtered().length) {
+        <tfoot>
+          <tr class="fw-bold">
+            <td colspan="6" class="text-end text-secondary">Filtered totals</td>
+            <td colspan="6" class="small">
+              <span class="text-profit me-3">In {{ totals().inc | number: '1.0-0' }}</span>
+              <span class="text-loss me-3">Out {{ totals().exp | number: '1.0-0' }}</span>
+              <span class="me-3" [ngClass]="totals().net >= 0 ? 'text-accent-cyan' : 'text-loss'">Net {{ totals().net | number: '1.0-0' }}</span>
+              <span class="text-accent-purple">Capital {{ totals().cap | number: '1.0-0' }}</span>
+            </td>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </div>
+</div>
+
+<!-- Add / Edit modal -->
+@if (showForm()) {
+  <app-modal [title]="form.Txn_ID ? 'Edit ' + form.Txn_ID : 'Add transaction'" icon="receipt" size="lg" (closed)="showForm.set(false)">
+    <form id="txnForm" (ngSubmit)="save()">
+      @if (formError()) { <div class="alert alert-danger py-2 small">{{ formError() }}</div> }
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Date *</label>
+          <input type="date" class="form-control" name="date" [(ngModel)]="form.Date" required />
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">Project / Asset *</label>
+          <select class="form-select" name="asset" [(ngModel)]="form.Project_Or_Asset_ID" (ngModelChange)="onAssetOrTypeChange()" required>
+            <option value="" disabled>Select…</option>
+            @if (auth.isManager() || auth.hasProjectAccess('GENERAL')) {
+              <optgroup label="General"><option value="GENERAL">General / Overhead</option></optgroup>
+            }
+            @if (erp.projects().length) {
+              <optgroup label="Batches &amp; Crops">
+                @for (p of erp.projects(); track p.Project_ID) { <option [value]="p.Project_ID">{{ p.Project_ID }} · {{ p.Project_Name }}</option> }
+              </optgroup>
+            }
+            @if (erp.cattle().length) {
+              <optgroup label="Dairy cattle">
+                @for (c of erp.cattle(); track c.Cattle_ID) { <option [value]="c.Cattle_ID">{{ c.Cattle_ID }} · {{ c.Tag_Or_Name }}</option> }
+              </optgroup>
+            }
+            @if (erp.land().length) {
+              <optgroup label="Land &amp; fields">
+                @for (l of erp.land(); track l.Field_ID) { <option [value]="l.Field_ID">{{ l.Field_ID }} · {{ l.Field_Name }}</option> }
+              </optgroup>
+            }
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Type *</label>
+          <select class="form-select" name="type" [(ngModel)]="form.Type" (ngModelChange)="onAssetOrTypeChange()" required>
+            @for (t of types; track t) { <option [value]="t">{{ t }}</option> }
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Category *</label>
+          <div class="input-group">
+            <select class="form-select" name="category" [(ngModel)]="form.Category" required>
+              <option value="" disabled>Select…</option>
+              @for (c of formCategories(); track c.Category_Name + c.Module) { <option [value]="c.Category_Name">{{ c.Category_Name }}</option> }
+            </select>
+            @if (auth.isManager()) {
+              <button type="button" class="btn btn-outline-secondary" title="New category" (click)="openCat()"><i class="bi bi-plus"></i></button>
+            }
+          </div>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Amount *</label>
+          <input type="number" min="0" step="0.01" class="form-control" name="amount" [(ngModel)]="form.Amount" required />
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Investor / Paid by</label>
+          <select class="form-select" name="payer" [(ngModel)]="form.Investor_Or_Paid_By">
+            <option value="Company">Company</option>
+            @for (i of erp.investors(); track i.Investor_Name) { <option [value]="i.Investor_Name">{{ i.Investor_Name }}</option> }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Settlement</label>
+          <select class="form-select" name="settle" [(ngModel)]="form.Settlement_Status">
+            <option>Settled</option><option>Pending</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Receipt image</label>
+          <input type="file" accept="image/*" class="form-control" (change)="onFile($event)" />
+        </div>
+        <div class="col-12">
+          <label class="form-label">Note</label>
+          <textarea class="form-control" rows="2" name="note" [(ngModel)]="form.Note"></textarea>
+        </div>
+        @if (imageBusy()) { <div class="col-12 small text-secondary"><span class="spinner-border spinner-border-sm me-1"></span>Processing image…</div> }
+        @if (previewUrl()) {
+          <div class="col-12">
+            <img [src]="previewUrl()" class="img-thumb" alt="Receipt preview" />
+            <button type="button" class="btn btn-sm btn-link text-danger" (click)="removeNewImage()">Remove new image</button>
+          </div>
+        } @else if (form.Image_URL) {
+          <div class="col-12 small">
+            <i class="bi bi-paperclip"></i> Existing receipt:
+            <a [href]="form.Image_URL" target="_blank" rel="noopener">open in Drive</a>
+            <span class="text-secondary"> (choose a file above to replace it)</span>
+          </div>
+        }
+      </div>
+    </form>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary" (click)="showForm.set(false)">Cancel</button>
+      <button type="submit" form="txnForm" class="btn btn-purple" [disabled]="erp.saving() || imageBusy()">
+        @if (erp.saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }Save
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (showCat()) {
+  <app-modal title="New category" icon="tags" size="sm" (closed)="showCat.set(false)">
+    <div class="mb-3"><label class="form-label">Name</label><input class="form-control" [(ngModel)]="cat.Category_Name" name="cn" /></div>
+    <div class="mb-3">
+      <label class="form-label">Module</label>
+      <select class="form-select" [(ngModel)]="cat.Module" name="cm">@for (m of modules; track m) { <option [value]="m">{{ m }}</option> }</select>
+    </div>
+    <div class="mb-1">
+      <label class="form-label">Type</label>
+      <select class="form-select" [(ngModel)]="cat.Type" name="ct">@for (t of types; track t) { <option [value]="t">{{ t }}</option> }</select>
+    </div>
+    <div modal-footer>
+      <button class="btn btn-outline-secondary" (click)="showCat.set(false)">Cancel</button>
+      <button class="btn btn-purple" [disabled]="erp.saving()" (click)="saveCategory()">Add</button>
+    </div>
+  </app-modal>
+}
+
+@if (toDelete(); as t) {
+  <app-confirm-modal title="Delete transaction" [message]="'Delete ' + t.Txn_ID + ' (' + t.Category + ', ' + t.Amount + ')? This cannot be undone.'"
+    [busy]="erp.saving()" (confirmed)="doDelete()" (cancelled)="toDelete.set(null)" />
+}
+@if (blocked(); as b) {
+  <app-ref-blocked-modal [subject]="b.subject" [references]="b.refs" (closed)="blocked.set(null)" />
+}

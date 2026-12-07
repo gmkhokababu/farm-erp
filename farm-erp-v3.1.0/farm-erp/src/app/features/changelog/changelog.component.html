@@ -1,0 +1,55 @@
+<div class="page-head">
+  <div>
+    <h2>System changelog</h2>
+    <div class="sub">Current version v{{ erp.changelog()[0]?.Version ?? '—' }}</div>
+  </div>
+  @if (auth.isAdmin()) {
+    <button class="btn btn-purple" (click)="openAdd()"><i class="bi bi-rocket-takeoff me-1"></i>Log release</button>
+  }
+</div>
+
+<div class="row g-3">
+  @for (c of erp.changelog(); track c.Version + c.Date + c.Change_Summary) {
+    <div class="col-12">
+      <div class="surface surface-pad card-hover d-flex flex-wrap gap-3 align-items-start">
+        <div style="min-width:110px">
+          <div class="fw-bold fs-5">v{{ c.Version }}</div>
+          <span class="badge-soft" [ngClass]="typeClass(c.Update_Type)">{{ c.Update_Type }}</span>
+        </div>
+        <div class="flex-grow-1" style="min-width:220px">
+          <div>{{ c.Change_Summary }}</div>
+          <div class="small text-secondary mt-1">
+            <i class="bi bi-calendar3 me-1"></i>{{ c.Date }} · <i class="bi bi-box me-1"></i>{{ c.Module_Affected }} · <i class="bi bi-person me-1"></i>{{ c.Updated_By }}
+          </div>
+        </div>
+      </div>
+    </div>
+  } @empty {
+    <div class="col-12"><div class="surface empty-state"><i class="bi bi-journal-code"></i>No releases logged</div></div>
+  }
+</div>
+
+@if (showForm()) {
+  <app-modal title="Log a release" icon="rocket-takeoff" (closed)="showForm.set(false)">
+    <form id="clForm" (ngSubmit)="save()">
+      @if (formError()) { <div class="alert alert-danger py-2 small">{{ formError() }}</div> }
+      <div class="row g-3">
+        <div class="col-6"><label class="form-label">Version *</label><input class="form-control" name="v" placeholder="1.1.0" [(ngModel)]="form.Version" required /></div>
+        <div class="col-6">
+          <label class="form-label">Update type *</label>
+          <select class="form-select" name="t" [(ngModel)]="form.Update_Type"><option>Major</option><option>Minor</option><option>Basic/Patch</option></select>
+        </div>
+        <div class="col-6"><label class="form-label">Date</label><input type="date" class="form-control" name="d" [(ngModel)]="form.Date" /></div>
+        <div class="col-6">
+          <label class="form-label">Module affected</label>
+          <select class="form-select" name="m" [(ngModel)]="form.Module_Affected">@for (m of moduleOptions; track m) { <option>{{ m }}</option> }</select>
+        </div>
+        <div class="col-12"><label class="form-label">Change summary *</label><textarea class="form-control" rows="3" name="s" [(ngModel)]="form.Change_Summary" required></textarea></div>
+      </div>
+    </form>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary" (click)="showForm.set(false)">Cancel</button>
+      <button type="submit" form="clForm" class="btn btn-purple" [disabled]="erp.saving()">Publish</button>
+    </div>
+  </app-modal>
+}

@@ -1,0 +1,109 @@
+<div class="page-head">
+  <div>
+    <h2>Users &amp; Permissions</h2>
+    <div class="sub">{{ erp.users().length }} account(s)</div>
+  </div>
+  <button class="btn btn-purple" (click)="openAdd()"><i class="bi bi-person-plus me-1"></i>Add user</button>
+</div>
+
+<div class="surface">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>ID</th><th>Username</th><th>Name</th><th>Role</th><th>Allowed projects</th><th>Can add users</th><th class="num">Share %</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (u of erp.users(); track u.User_ID) {
+          <tr>
+            <td class="small fw-semibold">{{ u.User_ID }}</td>
+            <td>{{ u.Username }}</td>
+            <td>{{ u.Name }}</td>
+            <td><span class="badge-soft" [ngClass]="roleClass(u.Role)">{{ u.Role }}</span></td>
+            <td class="small" style="max-width:240px">{{ u.Allowed_Projects }}</td>
+            <td>@if (u.Can_Add_Users) { <i class="bi bi-check-circle-fill text-success"></i> } @else { <span class="text-secondary">—</span> }</td>
+            <td class="num">{{ u.Profit_Share_Percent }}%</td>
+            <td><span class="badge-soft" [ngClass]="u.Status === 'Active' ? 'green' : 'gray'">{{ u.Status }}</span></td>
+            <td class="text-nowrap text-end">
+              @if (auth.isAdmin()) {
+                <button class="btn btn-icon btn-sm btn-outline-secondary" title="Edit" (click)="openEdit(u)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-icon btn-sm btn-outline-danger ms-1" title="Delete" [disabled]="u.User_ID === auth.user()?.User_ID" (click)="toDelete.set(u)"><i class="bi bi-trash"></i></button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="9"><div class="empty-state"><i class="bi bi-person-gear"></i>No users</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showForm()) {
+  <app-modal [title]="isEdit ? 'Edit ' + form.Username : 'Add user'" icon="person-gear" size="lg" (closed)="showForm.set(false)">
+    <form id="userForm" (ngSubmit)="save()" autocomplete="off">
+      @if (formError()) { <div class="alert alert-danger py-2 small">{{ formError() }}</div> }
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Username *</label><input class="form-control" name="un" [(ngModel)]="form.Username" [disabled]="isEdit" autocomplete="off" required /></div>
+        <div class="col-md-6"><label class="form-label">Full name *</label><input class="form-control" name="fn" [(ngModel)]="form.Name" required />
+          @if (form.Role === 'Investor') { <div class="form-text">Must match the Investor record name to see investor data.</div> }
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">{{ isEdit ? 'New password (leave blank to keep)' : 'Password *' }}</label>
+          <input type="password" class="form-control" name="pw" [(ngModel)]="password" autocomplete="new-password" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Role *</label>
+          <select class="form-select" name="rl" [(ngModel)]="form.Role">
+            @for (r of roles(); track r) { <option [value]="r">{{ r }}</option> }
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select class="form-select" name="st" [(ngModel)]="form.Status"><option>Active</option><option>Inactive</option></select>
+        </div>
+        <div class="col-md-3"><label class="form-label">Profit share %</label><input type="number" min="0" max="100" class="form-control" name="ps" [(ngModel)]="form.Profit_Share_Percent" /></div>
+        @if (auth.isAdmin()) {
+          <div class="col-md-9 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" role="switch" id="cau" name="cau" [(ngModel)]="form.Can_Add_Users" />
+              <label class="form-check-label" for="cau">Can add users</label>
+            </div>
+          </div>
+        }
+        <div class="col-12">
+          <label class="form-label">Allowed projects &amp; assets</label>
+          @if (form.Role === 'Admin') {
+            <div class="small text-secondary">Admins always have access to everything.</div>
+          } @else {
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" role="switch" id="allacc" name="allacc" [(ngModel)]="allAccess" />
+              <label class="form-check-label" for="allacc">ALL projects</label>
+            </div>
+            @if (!allAccess) {
+              <div class="border rounded p-2" style="max-height:200px;overflow-y:auto;border-color:var(--border)!important">
+                @for (a of erp.assets(); track a.id) {
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" [id]="'al-' + a.id" [checked]="selected.has(a.id)" (change)="toggle(a.id)" />
+                    <label class="form-check-label small" [for]="'al-' + a.id">{{ a.label }} <span class="text-secondary">({{ a.group }})</span></label>
+                  </div>
+                } @empty { <span class="small text-secondary">No projects or assets yet.</span> }
+              </div>
+            }
+          }
+        </div>
+      </div>
+    </form>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary" (click)="showForm.set(false)">Cancel</button>
+      <button type="submit" form="userForm" class="btn btn-purple" [disabled]="erp.saving()">
+        @if (erp.saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }Save
+      </button>
+    </div>
+  </app-modal>
+}
+@if (toDelete(); as u) {
+  <app-confirm-modal title="Delete user" [message]="'Delete user ' + u.Username + '? This cannot be undone.'" [busy]="erp.saving()" (confirmed)="doDelete()" (cancelled)="toDelete.set(null)" />
+}
+@if (blocked(); as b) {
+  <app-ref-blocked-modal [subject]="b.subject" [references]="b.refs" (closed)="blocked.set(null)" />
+}
