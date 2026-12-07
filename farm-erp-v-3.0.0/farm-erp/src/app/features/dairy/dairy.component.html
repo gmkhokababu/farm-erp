@@ -1,0 +1,116 @@
+<div class="page-head">
+  <div>
+    <h2>Dairy Cattle</h2>
+    <div class="sub">{{ stats().active }} active of {{ stats().total }} animals</div>
+  </div>
+  <div class="d-flex gap-2 flex-wrap">
+    <div class="pill-tabs">
+      <button type="button" [class.active]="tab() === 'registry'" (click)="tab.set('registry')">Registry</button>
+      <button type="button" [class.active]="tab() === 'monthly'" (click)="tab.set('monthly')">Monthly summary</button>
+    </div>
+    @if (auth.isManager()) {
+      <button class="btn btn-purple" (click)="openAdd()"><i class="bi bi-plus-lg me-1"></i>Add cattle</button>
+    }
+  </div>
+</div>
+
+@if (tab() === 'registry') {
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Active</div><div class="kpi-value text-profit">{{ stats().active }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Sold</div><div class="kpi-value text-accent-cyan">{{ stats().sold }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Deceased</div><div class="kpi-value text-loss">{{ stats().deceased }}</div></div></div>
+    <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Purchase value</div><div class="kpi-value text-accent-purple">{{ stats().invested | number: '1.0-0' }}</div></div></div>
+  </div>
+  <div class="surface">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead><tr><th>ID</th><th>Tag / Name</th><th>Breed</th><th>Purchased</th><th class="num">Price</th><th>Funded by</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+        <tbody>
+          @for (c of erp.cattle(); track c.Cattle_ID) {
+            <tr>
+              <td class="fw-semibold small">{{ c.Cattle_ID }}</td>
+              <td>{{ c.Tag_Or_Name }}</td>
+              <td class="small">{{ c.Breed || '—' }}</td>
+              <td class="small text-nowrap">{{ c.Purchase_Date || '—' }}</td>
+              <td class="num">{{ c.Purchase_Price | number: '1.0-0' }}</td>
+              <td class="small">{{ c.Funded_By_Investor || '—' }}</td>
+              <td><span class="badge-soft" [ngClass]="statusClass(c.Status)">{{ c.Status }}</span></td>
+              <td class="small text-secondary" style="max-width:220px">{{ c.Notes }}</td>
+              <td class="text-nowrap text-end">
+                @if (auth.isManager()) {
+                  <button class="btn btn-icon btn-sm btn-outline-secondary" title="Edit" (click)="openEdit(c)"><i class="bi bi-pencil"></i></button>
+                  <button class="btn btn-icon btn-sm btn-outline-danger ms-1" title="Delete" (click)="toDelete.set(c)"><i class="bi bi-trash"></i></button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="9"><div class="empty-state"><i class="bi bi-droplet"></i>No cattle registered</div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+} @else {
+  <div class="surface">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead><tr><th>Month</th><th class="num">Milk sales</th><th class="num">Total income</th><th class="num">Expense</th><th class="num">Net</th><th class="num">Capital</th></tr></thead>
+        <tbody>
+          @for (m of monthly(); track m.month) {
+            <tr>
+              <td class="fw-semibold">{{ m.month }}</td>
+              <td class="num">{{ m.milk | number: '1.0-0' }}</td>
+              <td class="num text-profit">{{ m.inc | number: '1.0-0' }}</td>
+              <td class="num text-loss">{{ m.exp | number: '1.0-0' }}</td>
+              <td class="num fw-bold" [ngClass]="m.net >= 0 ? 'text-accent-cyan' : 'text-loss'">{{ m.net | number: '1.0-0' }}</td>
+              <td class="num text-accent-purple">{{ m.cap | number: '1.0-0' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6"><div class="empty-state"><i class="bi bi-calendar3"></i>No dairy transactions yet</div></td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}
+
+@if (showForm()) {
+  <app-modal [title]="form.Cattle_ID ? 'Edit ' + form.Cattle_ID : 'Add cattle'" icon="droplet-half" (closed)="showForm.set(false)">
+    <form id="cowForm" (ngSubmit)="save()">
+      @if (formError()) { <div class="alert alert-danger py-2 small">{{ formError() }}</div> }
+      <div class="row g-3">
+        <div class="col-6"><label class="form-label">Tag / name *</label><input class="form-control" name="t" [(ngModel)]="form.Tag_Or_Name" required /></div>
+        <div class="col-6"><label class="form-label">Breed</label><input class="form-control" name="b" [(ngModel)]="form.Breed" /></div>
+        <div class="col-6"><label class="form-label">Purchase date</label><input type="date" class="form-control" name="pd" [(ngModel)]="form.Purchase_Date" /></div>
+        <div class="col-6"><label class="form-label">Purchase price</label><input type="number" min="0" class="form-control" name="pp" [(ngModel)]="form.Purchase_Price" /></div>
+        <div class="col-6">
+          <label class="form-label">Funded by investor</label>
+          <select class="form-select" name="fi" [(ngModel)]="form.Funded_By_Investor">
+            <option value="">— Company —</option>
+            @for (i of erp.investors(); track i.Investor_Name) { <option [value]="i.Investor_Name">{{ i.Investor_Name }}</option> }
+          </select>
+        </div>
+        <div class="col-6">
+          <label class="form-label">Status</label>
+          <select class="form-select" name="s" [(ngModel)]="form.Status"><option>Active</option><option>Sold</option><option>Deceased</option></select>
+        </div>
+        <div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" rows="2" name="n" [(ngModel)]="form.Notes"></textarea></div>
+        @if (!form.Cattle_ID) {
+          <div class="col-12 small text-secondary"><i class="bi bi-info-circle me-1"></i>A purchase price above zero automatically creates a Capital/Asset ledger entry.</div>
+        }
+      </div>
+    </form>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary" (click)="showForm.set(false)">Cancel</button>
+      <button type="submit" form="cowForm" class="btn btn-purple" [disabled]="erp.saving()">
+        @if (erp.saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }Save
+      </button>
+    </div>
+  </app-modal>
+}
+@if (toDelete(); as c) {
+  <app-confirm-modal title="Delete cattle" [message]="'Delete ' + c.Cattle_ID + ' · ' + c.Tag_Or_Name + '? This cannot be undone.'" [busy]="erp.saving()" (confirmed)="doDelete()" (cancelled)="toDelete.set(null)" />
+}
+@if (blocked(); as b) {
+  <app-ref-blocked-modal [subject]="b.subject" [references]="b.refs" (closed)="blocked.set(null)" />
+}

@@ -1,0 +1,107 @@
+<div class="page-head">
+  <div>
+    <h2>Investors</h2>
+    <div class="sub">Profit share = net profit of assigned batches × share %</div>
+  </div>
+  @if (auth.isManager()) {
+    <button class="btn btn-purple" (click)="openAdd()"><i class="bi bi-plus-lg me-1"></i>Add investor</button>
+  }
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Total invested</div><div class="kpi-value text-accent-purple">{{ totals().invested | number: '1.0-0' }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Profit share</div><div class="kpi-value text-accent-cyan">{{ totals().share | number: '1.0-0' }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Withdrawn</div><div class="kpi-value text-loss">{{ totals().withdrawn | number: '1.0-0' }}</div></div></div>
+  <div class="col-6 col-lg-3"><div class="surface surface-pad"><div class="kpi-label">Net payable</div><div class="kpi-value text-profit">{{ totals().balance | number: '1.0-0' }}</div></div></div>
+</div>
+
+<div class="surface">
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Investor</th><th>Assigned projects</th><th class="num">Share %</th><th class="num">Invested</th><th class="num">Profit share</th><th class="num">Withdrawn</th><th class="num">Net payable</th><th>Status</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (i of erp.investors(); track i.Investor_Name) {
+          <tr>
+            <td class="fw-semibold">{{ i.Investor_Name }}</td>
+            <td class="small" style="max-width:220px">{{ i.Assigned_Projects || '—' }}</td>
+            <td class="num">{{ i.Profit_Share_Percent }}%</td>
+            <td class="num">{{ i.Total_Invested | number: '1.0-0' }}</td>
+            <td class="num" [ngClass]="i.Profit_Share >= 0 ? 'text-accent-cyan' : 'text-loss'">{{ i.Profit_Share | number: '1.0-0' }}</td>
+            <td class="num">{{ i.Withdrawn | number: '1.0-0' }}</td>
+            <td class="num fw-bold" [ngClass]="i.Net_Payable_Balance >= 0 ? 'text-profit' : 'text-loss'">{{ i.Net_Payable_Balance | number: '1.0-0' }}</td>
+            <td><span class="badge-soft" [ngClass]="i.Status === 'Active' ? 'green' : 'gray'">{{ i.Status }}</span></td>
+            <td class="text-nowrap text-end">
+              @if (auth.isManager()) {
+                <button class="btn btn-sm btn-outline-cyan me-1" title="Record withdrawal" (click)="openWithdraw(i)"><i class="bi bi-cash-coin"></i></button>
+                <button class="btn btn-icon btn-sm btn-outline-secondary" title="Edit" (click)="openEdit(i)"><i class="bi bi-pencil"></i></button>
+                <button class="btn btn-icon btn-sm btn-outline-danger ms-1" title="Delete" (click)="toDelete.set(i)"><i class="bi bi-trash"></i></button>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="9"><div class="empty-state"><i class="bi bi-people"></i>No investors yet</div></td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+@if (showForm()) {
+  <app-modal [title]="isEdit ? 'Edit ' + form.Investor_Name : 'Add investor'" icon="people" (closed)="showForm.set(false)">
+    <form id="invForm" (ngSubmit)="save()">
+      @if (formError()) { <div class="alert alert-danger py-2 small">{{ formError() }}</div> }
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="form-label">Investor name *</label>
+          <input class="form-control" name="in" [(ngModel)]="form.Investor_Name" [disabled]="isEdit" required />
+          @if (isEdit) { <div class="form-text">The name is the key other records link to, so it cannot be changed.</div> }
+        </div>
+        <div class="col-6"><label class="form-label">Profit share %</label><input type="number" min="0" max="100" step="0.01" class="form-control" name="ps" [(ngModel)]="form.Profit_Share_Percent" /></div>
+        <div class="col-6">
+          <label class="form-label">Status</label>
+          <select class="form-select" name="st" [(ngModel)]="form.Status"><option>Active</option><option>Inactive</option></select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">Assigned projects</label>
+          <div class="border rounded p-2" style="max-height:170px;overflow-y:auto;border-color:var(--border)!important">
+            @for (p of erp.projects(); track p.Project_ID) {
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" [id]="'ap-' + p.Project_ID" [checked]="selectedProjects.has(p.Project_ID)" (change)="toggleProject(p.Project_ID)" />
+                <label class="form-check-label small" [for]="'ap-' + p.Project_ID">{{ p.Project_ID }} · {{ p.Project_Name }}</label>
+              </div>
+            } @empty { <span class="small text-secondary">No projects available.</span> }
+          </div>
+          <div class="form-text">Profit share is calculated from batches whose <em>Assigned investor</em> is this investor.</div>
+        </div>
+      </div>
+    </form>
+    <div modal-footer>
+      <button type="button" class="btn btn-outline-secondary" (click)="showForm.set(false)">Cancel</button>
+      <button type="submit" form="invForm" class="btn btn-purple" [disabled]="erp.saving()">
+        @if (erp.saving()) { <span class="spinner-border spinner-border-sm me-1"></span> }Save
+      </button>
+    </div>
+  </app-modal>
+}
+
+@if (withdrawing(); as i) {
+  <app-modal [title]="'Withdrawal · ' + i.Investor_Name" icon="cash-coin" size="sm" (closed)="withdrawing.set(null)">
+    @if (wdError()) { <div class="alert alert-danger py-2 small">{{ wdError() }}</div> }
+    <div class="mb-3"><label class="form-label">Amount</label><input type="number" min="0" class="form-control" name="wa" [(ngModel)]="wd.Amount" /></div>
+    <div class="mb-3"><label class="form-label">Date</label><input type="date" class="form-control" name="wdt" [(ngModel)]="wd.Date" /></div>
+    <div class="mb-1"><label class="form-label">Note</label><input class="form-control" name="wn" [(ngModel)]="wd.Note" /></div>
+    <div modal-footer>
+      <button class="btn btn-outline-secondary" (click)="withdrawing.set(null)">Cancel</button>
+      <button class="btn btn-cyan" [disabled]="erp.saving()" (click)="doWithdraw()">Record</button>
+    </div>
+  </app-modal>
+}
+
+@if (toDelete(); as i) {
+  <app-confirm-modal title="Delete investor" [message]="'Delete investor ' + i.Investor_Name + '? This cannot be undone.'" [busy]="erp.saving()" (confirmed)="doDelete()" (cancelled)="toDelete.set(null)" />
+}
+@if (blocked(); as b) {
+  <app-ref-blocked-modal [subject]="b.subject" [references]="b.refs" (closed)="blocked.set(null)" />
+}

@@ -1,0 +1,128 @@
+/* ============================================================================
+ * FARM ERP - CUSTOM STYLESHEET
+ * Theme: Dark Mode with Bright Purple (#9333EA) & Cyan (#22D3EE) Accents
+ * ============================================================================ */
+
+:root {
+  --bg-main: #0b0e14;
+  --bg-card: #131823;
+  --bg-input: #1a202e;
+  --border-subtle: #262f42;
+  --accent-purple: #9333ea;
+  --accent-purple-hover: #7e22ce;
+  --accent-cyan: #22d3ee;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: #e2e8f0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+.text-accent { color: var(--accent-cyan) !important; }
+
+.bg-purple-subtle {
+  background-color: rgba(147, 51, 234, 0.2);
+  border: 1px solid rgba(147, 51, 234, 0.4);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+}
+
+.kpi-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  transition: transform 0.15s ease;
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-purple);
+}
+
+.custom-navbar {
+  background-color: rgba(19, 24, 35, 0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.custom-input {
+  background-color: var(--bg-input) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: #f8fafc !important;
+}
+
+.custom-input:focus {
+  border-color: var(--accent-cyan) !important;
+  box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.15) !important;
+}
+
+.btn-purple {
+  background-color: var(--accent-purple);
+  border-color: var(--accent-purple);
+  color: #ffffff;
+}
+
+.btn-purple:hover {
+  background-color: var(--accent-purple-hover);
+  border-color: var(--accent-purple-hover);
+  color: #ffffff;
+}
+
+.nav-pills .nav-link {
+  color: #94a3b8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--accent-purple);
+  border-color: var(--accent-purple);
+  color: #ffffff;
+}
+
+.custom-table-wrap {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.table-dark {
+  --bs-table-bg: var(--bg-card);
+  --bs-table-border-color: var(--border-subtle);
+}
+
+.notif-item {
+  background-color: var(--bg-input);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.notif-item.unread {
+  border-left-color: var(--accent-purple);
+  background-color: rgba(147, 51, 234, 0.12);
+}
+
+.notif-item.due-alert {
+  border-left-color: #ef4444;
+  background-color: rgba(239, 68, 68, 0.12);
+}
+
+#loading-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 14, 20, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
